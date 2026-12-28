@@ -2,8 +2,16 @@
 <html lang="th" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>RIMLIGHT STUDIO — Finance Tracker 2027</title>
+
+    <!-- PWA Settings -->
+    <meta name="theme-color" content="#0f0f13">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rimlight 2027">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1042/1042339.png">
 
     <!-- Google Fonts: Prompt & Noto Sans Thai -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,21 +101,25 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <div class="hidden md:flex items-center gap-1.5 text-xs text-zinc-400 bg-studio-850 px-3 py-1.5 rounded-full border border-studio-700">
-                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="syncDot"></span>
-                    <span id="syncText">กำลังเชื่อมต่อ...</span>
-                </div>
-
-                <button onclick="exportCSV()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-xs font-medium text-zinc-200 transition active:scale-95" title="ส่งออก CSV">
-                    <i data-lucide="download" class="w-4 h-4 text-rim-400"></i>
-                    <span class="hidden sm:inline">ส่งออก CSV</span>
+                <button onclick="exportBackupJSON()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[11px] font-medium text-rim-400 transition active:scale-95" title="สำรองข้อมูล JSON">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">สำรอง</span>
+                </button>
+                <label class="cursor-pointer flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[11px] font-medium text-zinc-200 transition active:scale-95" title="กู้คืนข้อมูล JSON">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">กู้คืน</span>
+                    <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
+                </label>
+                <button onclick="exportCSV()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[11px] font-medium text-zinc-200 transition active:scale-95" title="ส่งออก CSV">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span class="hidden sm:inline">CSV</span>
                 </button>
             </div>
         </div>
 
         <!-- Tab Navigation Bar -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-studio-800/70">
-            <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-2 no-scrollbar" id="mainNavTabs">
+            <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-2" id="mainNavTabs">
                 <button onclick="switchTab('record')" data-tab="record" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>บันทึกงาน</span>
@@ -132,34 +144,32 @@
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-        <!-- ========================================================== -->
-        <!-- TAB 1: บันทึกงาน (Record Income / Expense Form)             -->
-        <!-- ========================================================== -->
+        <!-- TAB 1: บันทึกงาน -->
         <section id="tab-record" class="tab-panel fade-in">
             <div class="max-w-3xl mx-auto space-y-6">
-                <!-- Quick Header & Sample Controls -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                            <span id="recordHeaderIcon" class="w-2 h-6 rounded-full bg-rim-400 inline-block"></span>
+                            <span class="w-2 h-6 rounded-full bg-rim-400 inline-block"></span>
                             <span id="recordHeaderText">บันทึกรายรับ / รายจ่ายใหม่</span>
                         </h2>
-                        <p class="text-xs text-zinc-400 mt-1">เลือกประเภทการบันทึก แนบสลิปโอนเงินหรือใบเสร็จเพื่อเก็บเป็นหลักฐาน</p>
+                        <p class="text-xs text-zinc-400 mt-1">เก็บข้อมูลและรูปสลิปในเครื่อง (IndexedDB)</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button onclick="seedSampleData()" class="text-xs px-3 py-1.5 rounded-lg bg-studio-850 hover:bg-studio-800 border border-studio-700 text-rim-400 transition flex items-center gap-1.5">
                             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                            เติมข้อมูลตัวอย่าง 2027
+                            เติมข้อมูลตัวอย่าง
+                        </button>
+                        <button onclick="clearAllData()" class="text-xs px-3 py-1.5 rounded-lg bg-studio-850 hover:bg-studio-800 border border-studio-700 text-rose-400 transition">
+                            ล้างทั้งหมด
                         </button>
                     </div>
                 </div>
 
-                <!-- Main Form Card -->
                 <div class="bg-studio-900 border border-studio-700/80 rim-border-top rounded-2xl p-5 sm:p-7 shadow-2xl">
                     <form id="txForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
                         <input type="hidden" id="editId" value="">
 
-                        <!-- Income / Expense Switcher -->
                         <div class="grid grid-cols-2 gap-2 p-1.5 bg-studio-950 rounded-2xl border border-studio-800">
                             <button type="button" id="btnTypeIncome" onclick="setFormType('income')" class="py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
                                 <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
@@ -171,7 +181,6 @@
                             </button>
                         </div>
 
-                        <!-- Date & Amount -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-medium text-zinc-400 mb-1.5">วันที่ทำรายการ <span class="text-rose-400">*</span></label>
@@ -186,53 +195,22 @@
                             </div>
                         </div>
 
-                        <!-- INCOME: Job Category Pill Selector -->
+                        <!-- INCOME FIELDS -->
                         <div id="incomeFields" class="space-y-4">
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-2">ประเภทงานถ่ายภาพ (รับจากงานอะไร) <span class="text-rose-400">*</span></label>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="jobTypeGrid">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="jobCategory" value="รับปริญญา" checked class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">
-                                            🎓 รับปริญญา
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="jobCategory" value="พอร์ตเทรต" class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">
-                                            📸 พอร์ตเทรต
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="jobCategory" value="อีเว้นท์" class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">
-                                            🎉 อีเว้นท์
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="jobCategory" value="งานแต่ง" class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">
-                                            💍 งานแต่ง
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="jobCategory" value="งานบวช" class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">
-                                            🙏 งานบวช
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="jobCategory" value="อื่นๆ" class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">
-                                            ✨ อื่นๆ
-                                        </div>
-                                    </label>
+                                <label class="block text-xs font-medium text-zinc-400 mb-2">ประเภทงานถ่ายภาพ <span class="text-rose-400">*</span></label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="รับปริญญา" checked class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🎓 รับปริญญา</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="พอร์ตเทรต" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">📸 พอร์ตเทรต</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="อีเว้นท์" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🎉 อีเว้นท์</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="งานแต่ง" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">💍 งานแต่ง</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="งานบวช" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🙏 งานบวช</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="อื่นๆ" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">✨ อื่นๆ</div></label>
                                 </div>
                             </div>
-
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">ชื่องาน / รายละเอียด <span class="text-rose-400">*</span></label>
+                                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">ชื่องาน / รายละเอียด</label>
                                     <input type="text" id="txTitleIncome" placeholder="เช่น รับปริญญา มมส. (เต็มวัน)" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
                                 </div>
                                 <div>
@@ -240,7 +218,6 @@
                                     <input type="text" id="txClient" placeholder="เช่น คุณมายด์ / ขอนแก่น" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
                                 </div>
                             </div>
-
                             <div>
                                 <label class="block text-xs font-medium text-zinc-400 mb-1.5">สถานะการรับเงิน</label>
                                 <select id="txStatus" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
@@ -251,73 +228,44 @@
                             </div>
                         </div>
 
-                        <!-- EXPENSE: Category & What was bought -->
+                        <!-- EXPENSE FIELDS -->
                         <div id="expenseFields" class="hidden space-y-4">
                             <div>
                                 <label class="block text-xs font-medium text-zinc-400 mb-2">หมวดหมู่รายจ่าย <span class="text-rose-400">*</span></label>
                                 <div class="grid grid-cols-2 gap-2.5">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="expenseCategory" value="ค่าเดินทาง" checked class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-sky-400 peer-checked:bg-sky-500/15 peer-checked:text-sky-300 peer-checked:font-semibold transition">
-                                            🚗 ค่าเดินทาง
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="expenseCategory" value="ค่าเติมของเข้า / อุปกรณ์" class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-orange-400 peer-checked:bg-orange-500/15 peer-checked:text-orange-300 peer-checked:font-semibold transition">
-                                            🔋 ค่าเติมของเข้า / อุปกรณ์
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="expenseCategory" value="ค่าอาหาร/ที่พักหน้างาน" class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-pink-400 peer-checked:bg-pink-500/15 peer-checked:text-pink-300 peer-checked:font-semibold transition">
-                                            🍱 ค่าอาหาร/ที่พักหน้างาน
-                                        </div>
-                                    </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="expenseCategory" value="อื่นๆ" class="peer sr-only">
-                                        <div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-zinc-400 peer-checked:bg-zinc-500/15 peer-checked:text-zinc-200 peer-checked:font-semibold transition">
-                                            📦 อื่นๆ
-                                        </div>
-                                    </label>
+                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าเดินทาง" checked class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-sky-400 peer-checked:bg-sky-500/15 peer-checked:text-sky-300 peer-checked:font-semibold transition">🚗 ค่าเดินทาง</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าเติมของเข้า / อุปกรณ์" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-orange-400 peer-checked:bg-orange-500/15 peer-checked:text-orange-300 peer-checked:font-semibold transition">🔋 ค่าเติมของเข้า / อุปกรณ์</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าอาหาร/ที่พักหน้างาน" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-pink-400 peer-checked:bg-pink-500/15 peer-checked:text-pink-300 peer-checked:font-semibold transition">🍱 ค่าอาหาร/ที่พักหน้างาน</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="อื่นๆ" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-zinc-400 peer-checked:bg-zinc-500/15 peer-checked:text-zinc-200 peer-checked:font-semibold transition">📦 อื่นๆ</div></label>
                                 </div>
                             </div>
-
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-1.5">ซื้ออะไรไป / จ่ายค่าอะไรไป <span class="text-rose-400">*</span></label>
-                                <input type="text" id="txTitleExpense" placeholder="เช่น เติมน้ำมันไปงานแต่ง / ซื้อเมมโมรี่การ์ด 128GB / ค่าข้าวทีมงาน" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500/60">
+                                <label class="block text-xs font-medium text-zinc-400 mb-1.5">ซื้ออะไรไป / จ่ายค่าอะไรไป</label>
+                                <input type="text" id="txTitleExpense" placeholder="เช่น ค่าน้ำมันไปกลับ, ซื้อ SD Card" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
                             </div>
                         </div>
 
-                        <!-- Slip / Receipt Upload Section -->
-                        <div class="pt-2">
-                            <label class="block text-xs font-medium text-zinc-400 mb-2" id="slipLabel">แนบรูปสลิปโอนเงิน (ย่อขนาดอัตโนมัติ)</label>
-                            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl border border-dashed border-studio-700 bg-studio-950/60">
-                                <div id="slipPreviewBox" class="hidden relative shrink-0 group">
-                                    <img id="slipPreviewImg" src="" alt="ตัวอย่างสลิป" class="w-20 h-24 object-cover rounded-lg border border-studio-700 cursor-pointer" onclick="openLightbox(this.src, 'ตัวอย่างสลิปที่แนบ')">
-                                    <button type="button" onclick="clearSlipImage()" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg hover:bg-rose-500 transition" title="ลบรูปภาพ">
-                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                </div>
-                                <div class="flex-1 w-full">
-                                    <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-600 text-xs sm:text-sm font-medium text-zinc-200 transition">
-                                        <i data-lucide="image-plus" class="w-4 h-4 text-rim-400"></i>
-                                        <span>เลือกรูปสลิป / ใบเสร็จ</span>
-                                        <input type="file" id="slipFileInput" accept="image/*" class="hidden" onchange="handleSlipUpload(event)">
-                                    </label>
-                                    <p class="text-[11px] text-zinc-500 mt-2">รองรับ JPG, PNG ระบบจะบีบอัดรูปอัตโนมัติเพื่อให้โหลดเร็วและเก็บในฐานข้อมูลได้ยาวนาน</p>
+                        <!-- Slip Upload -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1.5">แนบสลิปโอนเงิน / ใบเสร็จ (ไม่บังคับ)</label>
+                            <div class="flex items-center gap-3">
+                                <label class="flex-1 cursor-pointer bg-studio-850 border border-dashed border-studio-700 hover:border-rim-500 rounded-xl px-4 py-3 text-center transition">
+                                    <span id="slipStatus" class="text-xs text-zinc-400">คลิกเพื่อเลือกรูปสลิป (ย่อขนาดอัตโนมัติ)</span>
+                                    <input type="file" id="txSlip" accept="image/*" class="hidden" onchange="handleSlipUpload(event)">
+                                </label>
+                                <div id="slipPreviewWrap" class="hidden relative w-14 h-14 rounded-xl overflow-hidden border border-rim-400/50 shrink-0">
+                                    <img id="slipPreview" src="" alt="slip" class="w-full h-full object-cover">
+                                    <button type="button" onclick="removeSlip()" class="absolute top-0 right-0 bg-black/75 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-bl-lg">✕</button>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Form Actions -->
-                        <div class="pt-4 border-t border-studio-800 flex items-center justify-end gap-3">
-                            <button type="button" id="btnCancelEdit" onclick="cancelEdit()" class="hidden px-4 py-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-zinc-300 text-sm font-medium transition">
-                                ยกเลิกการแก้ไข
+                        <div class="flex gap-2 pt-2">
+                            <button type="submit" id="submitBtn" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-rim-500 to-amber-600 hover:from-rim-400 hover:to-amber-500 text-studio-950 font-bold text-sm transition shadow-lg shadow-rim-500/20">
+                                บันทึกรายการ
                             </button>
-                            <button type="submit" id="btnSubmitForm" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-rim-500 to-orange-600 hover:from-rim-400 hover:to-orange-500 text-studio-950 font-bold text-sm shadow-lg shadow-rim-500/20 transition active:scale-95 flex items-center justify-center gap-2">
-                                <i data-lucide="save" class="w-4 h-4"></i>
-                                <span>บันทึกรายการ</span>
+                            <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden px-4 py-3.5 rounded-xl border border-studio-700 text-zinc-300 hover:bg-studio-800 text-sm transition">
+                                ยกเลิก
                             </button>
                         </div>
                     </form>
@@ -325,1040 +273,433 @@
             </div>
         </section>
 
-        <!-- ========================================================== -->
-        <!-- TAB 2: ประวัติ & สลิป (Transaction History & Lightbox)      -->
-        <!-- ========================================================== -->
-        <section id="tab-history" class="tab-panel hidden fade-in space-y-5">
-            <!-- Filter Bar -->
-            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <select id="histMonthFilter" onchange="renderHistoryTab()" class="bg-studio-850 border border-studio-700 text-zinc-100 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
+        <!-- TAB 2: ประวัติ & สลิป -->
+        <section id="tab-history" class="tab-panel hidden fade-in space-y-4">
+            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="ค้นหาชื่องาน, ลูกค้า, รายการ..." class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-rim-500">
+                    <select id="filterMonth" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-rim-500">
                         <option value="all">ทุกเดือน (2027)</option>
-                        <option value="01">มกราคม 2027</option>
-                        <option value="02">กุมภาพันธ์ 2027</option>
-                        <option value="03">มีนาคม 2027</option>
-                        <option value="04">เมษายน 2027</option>
-                        <option value="05">พฤษภาคม 2027</option>
-                        <option value="06">มิถุนายน 2027</option>
-                        <option value="07">กรกฎาคม 2027</option>
-                        <option value="08">สิงหาคม 2027</option>
-                        <option value="09">กันยายน 2027</option>
-                        <option value="10">ตุลาคม 2027</option>
-                        <option value="11">พฤศจิกายน 2027</option>
-                        <option value="12">ธันวาคม 2027</option>
                     </select>
-
-                    <select id="histTypeFilter" onchange="renderHistoryTab()" class="bg-studio-850 border border-studio-700 text-zinc-100 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
-                        <option value="all">ทุกประเภท</option>
-                        <option value="income">เฉพาะรายรับ (งานถ่าย)</option>
+                    <select id="filterType" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-rim-500">
+                        <option value="all">ทั้งรายรับและรายจ่าย</option>
+                        <option value="income">เฉพาะรายรับ</option>
                         <option value="expense">เฉพาะรายจ่าย</option>
                     </select>
-
-                    <div class="relative flex-1 sm:flex-none">
-                        <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="histSearch" oninput="renderHistoryTab()" placeholder="ค้นหาชื่องาน, ลูกค้า..." class="w-full sm:w-56 bg-studio-850 border border-studio-700 text-zinc-100 text-xs sm:text-sm rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 self-end lg:self-auto">
-                    <button onclick="seedSampleData()" class="text-xs px-3 py-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-rim-400 transition flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        เติมตัวอย่าง
-                    </button>
-                    <button onclick="confirmClearAll()" class="text-xs px-3 py-2 rounded-xl bg-studio-850 hover:bg-rose-950/60 border border-studio-700 hover:border-rose-700/60 text-zinc-400 hover:text-rose-400 transition flex items-center gap-1.5">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        ล้างทั้งหมด
-                    </button>
                 </div>
             </div>
+            <div id="historyList" class="space-y-2.5"></div>
+        </section>
 
-            <!-- Table Card -->
-            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-studio-850/90 text-zinc-400 text-xs uppercase tracking-wider border-b border-studio-800">
-                                <th class="py-3.5 px-4 font-medium">วันที่</th>
-                                <th class="py-3.5 px-4 font-medium">รายการ / รายละเอียด</th>
-                                <th class="py-3.5 px-4 font-medium">ประเภท / หมวดหมู่</th>
-                                <th class="py-3.5 px-4 font-medium text-center">สลิป</th>
-                                <th class="py-3.5 px-4 font-medium text-right">จำนวนเงิน</th>
-                                <th class="py-3.5 px-4 font-medium text-center w-24">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody id="historyTableBody" class="divide-y divide-studio-800/70 text-sm"></tbody>
-                    </table>
+        <!-- TAB 3: สรุปสิ้นเดือน -->
+        <section id="tab-monthly" class="tab-panel hidden fade-in space-y-4">
+            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-bold text-base text-white">สรุปยอดสิ้นเดือน</h2>
+                <select id="monthlySelect" onchange="renderMonthly()" class="bg-studio-850 border border-rim-500/50 rounded-xl px-3.5 py-2 text-sm text-rim-400 font-medium focus:outline-none"></select>
+            </div>
+            <div id="monthlySummaryBox" class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
+                    <h3 class="text-xs font-medium text-zinc-400 mb-3">เปรียบเทียบรายรับ vs รายจ่าย</h3>
+                    <div class="h-60"><canvas id="monthlyBarChart"></canvas></div>
                 </div>
-
-                <div id="historyEmpty" class="hidden py-14 px-4 text-center">
-                    <div class="w-14 h-14 rounded-2xl bg-studio-850 border border-studio-700 flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="file-spreadsheet" class="w-6 h-6 text-zinc-500"></i>
-                    </div>
-                    <p class="text-zinc-300 font-medium">ยังไม่มีรายการในช่วงเวลานี้</p>
-                    <p class="text-xs text-zinc-500 mt-1 mb-4">ไปที่แท็บ "บันทึกงาน" เพื่อเพิ่มรายการใหม่ หรือกดเติมข้อมูลตัวอย่าง</p>
-                    <button onclick="switchTab('record')" class="px-4 py-2 rounded-xl bg-rim-500 text-studio-950 text-xs font-semibold hover:bg-rim-400 transition">
-                        + ไปหน้าบันทึกงาน
-                    </button>
+                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
+                    <h3 class="text-xs font-medium text-zinc-400 mb-3">สัดส่วนรายรับตามประเภทงาน</h3>
+                    <div class="h-60"><canvas id="monthlyPieChart"></canvas></div>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================== -->
-        <!-- TAB 3: สรุปสิ้นเดือน (Monthly Summary + Smart Text)         -->
-        <!-- ========================================================== -->
-        <section id="tab-monthly" class="tab-panel hidden fade-in space-y-6">
-            <!-- Month Picker -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="calendar-range" class="w-5 h-5 text-rim-400"></i>
-                    <h2 class="text-base font-semibold text-white">สรุปยอดประจำเดือน</h2>
-                </div>
-                <select id="monthlyPicker" onchange="renderMonthlyTab()" class="bg-studio-850 border border-studio-700 text-white text-sm font-medium rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60 cursor-pointer">
-                    <option value="01">มกราคม 2027</option>
-                    <option value="02">กุมภาพันธ์ 2027</option>
-                    <option value="03">มีนาคม 2027</option>
-                    <option value="04">เมษายน 2027</option>
-                    <option value="05">พฤษภาคม 2027</option>
-                    <option value="06">มิถุนายน 2027</option>
-                    <option value="07">กรกฎาคม 2027</option>
-                    <option value="08">สิงหาคม 2027</option>
-                    <option value="09">กันยายน 2027</option>
-                    <option value="10">ตุลาคม 2027</option>
-                    <option value="11">พฤศจิกายน 2027</option>
-                    <option value="12">ธันวาคม 2027</option>
-                </select>
+        <!-- TAB 4: สรุปทั้งปี 2027 -->
+        <section id="tab-annual" class="tab-panel hidden fade-in space-y-4">
+            <div id="annualSummaryBox" class="bg-studio-900 border border-rim-500/40 rounded-2xl p-5 rim-glow"></div>
+            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
+                <h3 class="text-xs font-medium text-zinc-400 mb-3">แนวโน้มรายรับ - รายจ่าย - กำไรสุทธิ (ม.ค. - ธ.ค. 2027)</h3>
+                <div class="h-72"><canvas id="annualLineChart"></canvas></div>
             </div>
-
-            <!-- Smart Summary Text Box -->
-            <div class="bg-gradient-to-r from-studio-900 via-studio-850 to-studio-900 border border-rim-500/40 rounded-2xl p-5 rim-glow flex items-start gap-4">
-                <div class="w-10 h-10 rounded-xl bg-rim-500/15 border border-rim-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                    <i data-lucide="sparkles" class="w-5 h-5 text-rim-400"></i>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
+                    <h3 class="text-xs font-medium text-zinc-400 mb-3">สัดส่วนประเภทงานถ่ายทั้งปี</h3>
+                    <div class="h-60"><canvas id="annualIncomePie"></canvas></div>
                 </div>
-                <div>
-                    <div class="text-xs font-semibold text-rim-400 uppercase tracking-wider mb-1">ข้อความสรุปผลอัตโนมัติ (Smart Summary)</div>
-                    <p id="monthlySmartText" class="text-sm sm:text-base text-zinc-100 leading-relaxed font-normal">
-                        กำลังประมวลผลข้อมูล...
-                    </p>
-                </div>
-            </div>
-
-            <!-- Monthly KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5">
-                    <div class="text-xs text-zinc-400 mb-2">รายรับรวมเดือนนี้</div>
-                    <div class="text-2xl font-bold text-emerald-400" id="mKpiIncome">฿0</div>
-                </div>
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5">
-                    <div class="text-xs text-zinc-400 mb-2">รายจ่ายรวมเดือนนี้</div>
-                    <div class="text-2xl font-bold text-rose-400" id="mKpiExpense">฿0</div>
-                </div>
-                <div class="bg-studio-900 border border-rim-500/40 rounded-2xl p-5">
-                    <div class="text-xs text-rim-400 mb-2">กำไร / ขาดทุนสุทธิ</div>
-                    <div class="text-2xl font-bold text-white" id="mKpiProfit">฿0</div>
-                </div>
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5">
-                    <div class="text-xs text-zinc-400 mb-2">จำนวนงานถ่ายเดือนนี้</div>
-                    <div class="text-2xl font-bold text-purple-400" id="mKpiJobs">0 งาน</div>
-                </div>
-            </div>
-
-            <!-- Monthly Charts -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5">
-                    <h3 class="text-sm font-semibold text-white mb-1">เปรียบเทียบรายรับ vs รายจ่าย</h3>
-                    <p class="text-xs text-zinc-400 mb-4">แสดงยอดเงินรวมประจำเดือนที่เลือก</p>
-                    <div class="relative h-64">
-                        <canvas id="monthlyBarChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5">
-                    <h3 class="text-sm font-semibold text-white mb-1">สัดส่วนรายรับตามประเภทงาน</h3>
-                    <p class="text-xs text-zinc-400 mb-4">รับปริญญา, พอร์ตเทรต, อีเว้นท์, งานแต่ง, งานบวช</p>
-                    <div class="relative h-64 flex items-center justify-center">
-                        <canvas id="monthlyJobChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================== -->
-        <!-- TAB 4: สรุปทั้งปี 2027 (Annual Summary)                     -->
-        <!-- ========================================================== -->
-        <section id="tab-annual" class="tab-panel hidden fade-in space-y-6">
-            <!-- Annual Smart Summary Box -->
-            <div class="bg-gradient-to-r from-studio-900 via-studio-850 to-studio-900 border border-rim-500/40 rounded-2xl p-5 sm:p-6 rim-glow flex items-start gap-4">
-                <div class="w-11 h-11 rounded-xl bg-rim-500/15 border border-rim-500/30 flex items-center justify-center shrink-0">
-                    <i data-lucide="trophy" class="w-6 h-6 text-rim-400"></i>
-                </div>
-                <div>
-                    <div class="text-xs font-semibold text-rim-400 uppercase tracking-wider mb-1">บทสรุปภาพรวมประจำปี 2027</div>
-                    <p id="annualSmartText" class="text-sm sm:text-base text-zinc-100 leading-relaxed">
-                        กำลังประมวลผลข้อมูลทั้งปี...
-                    </p>
-                </div>
-            </div>
-
-            <!-- Annual KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 sm:p-5">
-                    <div class="text-xs text-zinc-400 mb-1.5">รายรับทั้งปี 2027</div>
-                    <div class="text-xl sm:text-2xl font-bold text-emerald-400" id="aKpiIncome">฿0</div>
-                </div>
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 sm:p-5">
-                    <div class="text-xs text-zinc-400 mb-1.5">รายจ่ายทั้งปี 2027</div>
-                    <div class="text-xl sm:text-2xl font-bold text-rose-400" id="aKpiExpense">฿0</div>
-                </div>
-                <div class="bg-studio-900 border border-rim-500/40 rounded-2xl p-4 sm:p-5 col-span-2 lg:col-span-1">
-                    <div class="text-xs text-rim-400 mb-1.5">กำไร / ขาดทุนสุทธิทั้งปี</div>
-                    <div class="text-xl sm:text-2xl font-bold text-white" id="aKpiProfit">฿0</div>
-                </div>
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 sm:p-5">
-                    <div class="text-xs text-zinc-400 mb-1.5">อัตรากำไร (%)</div>
-                    <div class="text-xl sm:text-2xl font-bold text-sky-400" id="aKpiMargin">0%</div>
-                </div>
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 sm:p-5">
-                    <div class="text-xs text-zinc-400 mb-1.5">งานถ่ายทั้งหมด</div>
-                    <div class="text-xl sm:text-2xl font-bold text-purple-400" id="aKpiJobs">0 งาน</div>
-                </div>
-            </div>
-
-            <!-- Annual Trend Chart (12 Months) -->
-            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-semibold text-white">แนวโน้มรายรับ - รายจ่าย - กำไรสุทธิ (ม.ค. - ธ.ค. 2027)</h3>
-                        <p class="text-xs text-zinc-400">ภาพรวมผลประกอบการตลอด 12 เดือน</p>
-                    </div>
-                    <div class="flex items-center gap-3 text-xs text-zinc-300">
-                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rim-400"></span>รายรับ</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>รายจ่าย</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>กำไรสุทธิ</span>
-                    </div>
-                </div>
-                <div class="relative h-72 sm:h-80 w-full">
-                    <canvas id="annualTrendChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Annual Job Breakdown -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5">
-                    <h3 class="text-sm font-semibold text-white mb-1">สัดส่วนรายได้ทั้งปีแยกตามประเภทงาน</h3>
-                    <p class="text-xs text-zinc-400 mb-4">เปรียบเทียบรายได้จากงานแต่ละประเภท</p>
-                    <div class="relative h-64 flex items-center justify-center">
-                        <canvas id="annualJobChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5">
-                    <h3 class="text-sm font-semibold text-white mb-1">สัดส่วนรายจ่ายทั้งปีแยกตามหมวดหมู่</h3>
-                    <p class="text-xs text-zinc-400 mb-4">ค่าเดินทาง, ค่าเติมของเข้า/อุปกรณ์, อาหาร/ที่พัก และอื่นๆ</p>
-                    <div class="relative h-64 flex items-center justify-center">
-                        <canvas id="annualExpenseChart"></canvas>
-                    </div>
+                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
+                    <h3 class="text-xs font-medium text-zinc-400 mb-3">สัดส่วนรายจ่ายทั้งปี</h3>
+                    <div class="h-60"><canvas id="annualExpensePie"></canvas></div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-studio-800/80 py-5 mt-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
-            <span>© 2027 RIMLIGHT STUDIO — Finance Tracker</span>
-            <span>ข้อมูลถูกบันทึกและซิงค์อัตโนมัติ</span>
-        </div>
-    </footer>
-
-    <!-- Lightbox Modal for Viewing Slips -->
-    <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onclick="closeLightbox()">
-        <div class="relative max-w-2xl w-full flex flex-col items-center fade-in" onclick="event.stopPropagation()">
-            <div class="w-full flex items-center justify-between text-white mb-3 px-1">
-                <span id="lightboxCaption" class="text-sm font-medium truncate">รูปสลิป / ใบเสร็จ</span>
-                <button onclick="closeLightbox()" class="p-2 rounded-full bg-studio-800 hover:bg-studio-700 text-zinc-200 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <img id="lightboxImg" src="" alt="Slip Full View" class="max-h-[78vh] w-auto rounded-2xl border border-studio-700 shadow-2xl object-contain bg-studio-950">
+    <!-- Slip Modal -->
+    <div id="slipModal" onclick="closeSlipModal()" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+        <div class="relative max-w-lg w-full" onclick="event.stopPropagation()">
+            <button onclick="closeSlipModal()" class="absolute -top-10 right-0 text-white text-sm px-3 py-1 bg-zinc-800 rounded-lg">ปิด ✕</button>
+            <img id="slipModalImg" src="" alt="Slip" class="w-full max-h-[80vh] object-contain rounded-xl border border-studio-700 bg-black">
         </div>
     </div>
 
-    <!-- Confirm Modal -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="bg-studio-900 border border-studio-700 rounded-2xl w-full max-w-sm p-6 shadow-2xl fade-in text-center">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto mb-4">
-                <i data-lucide="alert-triangle" class="w-6 h-6 text-rose-400"></i>
-            </div>
-            <h3 class="text-base font-semibold text-white mb-1" id="confirmTitle">ยืนยันการลบข้อมูล</h3>
-            <p class="text-xs text-zinc-400 mb-6" id="confirmDesc">คุณแน่ใจหรือไม่ว่าต้องการดำเนินการนี้?</p>
-            <div class="flex items-center gap-2 justify-center">
-                <button onclick="closeConfirm()" class="flex-1 px-4 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 text-zinc-300 text-sm font-medium transition">ยกเลิก</button>
-                <button id="btnConfirmAction" class="flex-1 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">ยืนยัน</button>
-            </div>
-        </div>
-    </div>
+    <script>
+        const DB_NAME = 'RimlightFinance2027DB';
+        const STORE_NAME = 'transactions';
+        const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        const MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-studio-850 border border-studio-700 shadow-2xl text-sm text-white fade-in">
-        <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toastMsg">บันทึกสำเร็จ</span>
-    </div>
-
-    <!-- Firebase SDK & Application Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // ==========================================
-        // 1. State & Constants
-        // ==========================================
         let db = null;
-        let auth = null;
-        let currentUser = null;
-        let allTransactions = [];
-        let currentFormType = 'income';
-        let currentSlipBase64 = '';
-        let confirmCallback = null;
+        let transactions = [];
+        let formType = 'income';
+        let currentSlip = '';
+        let charts = {};
 
-        // Chart Instances
-        let monthlyBarChart = null;
-        let monthlyJobChart = null;
-        let annualTrendChart = null;
-        let annualJobChart = null;
-        let annualExpenseChart = null;
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const d = e.target.result;
+                    if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                };
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+        async function loadAll() {
+            return new Promise((res) => {
+                if (!db) return res([]);
+                const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+                r.onsuccess = () => res(r.result || []);
+                r.onerror = () => res([]);
+            });
+        }
+        async function putItem(item) {
+            return new Promise((res, rej) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(item);
+                tx.oncomplete = res; tx.onerror = rej;
+            });
+        }
+        async function deleteItem(id) {
+            return new Promise((res, rej) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete(id);
+                tx.oncomplete = res; tx.onerror = rej;
+            });
+        }
+        async function clearAllDB() {
+            return new Promise((res, rej) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).clear();
+                tx.oncomplete = res; tx.onerror = rej;
+            });
+        }
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'rimlight-studio-2027-v2';
-        const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-        const THAI_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+        function fmt(n) { return '฿' + Number(n || 0).toLocaleString('th-TH'); }
 
-        const JOB_COLORS = {
-            'รับปริญญา': '#fbbf24',
-            'พอร์ตเทรต': '#a855f7',
-            'อีเว้นท์': '#38bdf8',
-            'งานแต่ง': '#f43f5e',
-            'งานบวช': '#fb923c',
-            'อื่นๆ': '#94a3b8'
-        };
-
-        const EXPENSE_COLORS = {
-            'ค่าเดินทาง': '#38bdf8',
-            'ค่าเติมของเข้า / อุปกรณ์': '#fb923c',
-            'ค่าอาหาร/ที่พักหน้างาน': '#f472b6',
-            'อื่นๆ': '#94a3b8'
-        };
-
-        const SAMPLE_DATA_2027 = [
-            { date: '2027-01-10', type: 'income', category: 'รับปริญญา', title: 'รับปริญญา มมส. (เต็มวัน)', client: 'คุณพลอย', amount: 4500, status: 'ชำระครบ', slipImage: '' },
-            { date: '2027-01-10', type: 'expense', category: 'ค่าเดินทาง', title: 'เติมน้ำมันไป-กลับ มมส. ขามเรียง', client: '', amount: 600, status: '', slipImage: '' },
-            { date: '2027-01-18', type: 'expense', category: 'ค่าเติมของเข้า / อุปกรณ์', title: 'ซื้อ SD Card SanDisk Extreme Pro 128GB', client: '', amount: 1490, status: '', slipImage: '' },
-            { date: '2027-01-25', type: 'income', category: 'พอร์ตเทรต', title: 'ถ่ายพอร์ตเทรตโปรไฟล์ริมแสง', client: 'คุณนนท์', amount: 3000, status: 'ชำระครบ', slipImage: '' },
-            { date: '2027-02-05', type: 'income', category: 'งานแต่ง', title: 'งานแต่งพิธีเช้า-เที่ยง', client: 'คุณบอมบ์ - คุณมายด์', amount: 15000, status: 'ชำระครบ', slipImage: '' },
-            { date: '2027-02-05', type: 'expense', category: 'ค่าเดินทาง', title: 'ค่าน้ำมันและทางด่วนต่างจังหวัด', client: '', amount: 1200, status: '', slipImage: '' },
-            { date: '2027-02-14', type: 'expense', category: 'ค่าเติมของเข้า / อุปกรณ์', title: 'ซื้อแบตกล้องสำรอง NP-FZ100', client: '', amount: 2200, status: '', slipImage: '' },
-            { date: '2027-03-08', type: 'income', category: 'งานบวช', title: 'งานอุปสมบท วัดป่า', client: 'ครอบครัวคุณสมชาย', amount: 6500, status: 'ชำระครบ', slipImage: '' },
-            { date: '2027-03-08', type: 'expense', category: 'ค่าอาหาร/ที่พักหน้างาน', title: 'ค่าอาหารและเครื่องดื่มทีมงาน', client: '', amount: 450, status: '', slipImage: '' },
-            { date: '2027-04-12', type: 'income', category: 'อีเว้นท์', title: 'งานเปิดตัวร้านคาเฟ่ Grand Opening', client: 'Rim Café', amount: 8500, status: 'มัดจำแล้ว', slipImage: '' },
-            { date: '2027-05-20', type: 'income', category: 'งานแต่ง', title: 'งานแต่งพิธีเช้า-ฉลองเย็น', client: 'คุณเอ็ม - คุณฝ้าย', amount: 18500, status: 'ชำระครบ', slipImage: '' },
-            { date: '2027-05-20', type: 'expense', category: 'ค่าอาหาร/ที่พักหน้างาน', title: 'ค่าที่พักทีมช่างภาพ 1 คืน', client: '', amount: 1600, status: '', slipImage: '' },
-            { date: '2027-06-15', type: 'expense', category: 'ค่าเติมของเข้า / อุปกรณ์', title: 'เติมไฟ LED Continuous สำหรับสตูดิโอ', client: '', amount: 3900, status: '', slipImage: '' },
-            { date: '2027-07-09', type: 'income', category: 'รับปริญญา', title: 'รับปริญญานอกรอบ กลุ่มเพื่อน 4 คน', client: 'น้องฟ้าและเพื่อน', amount: 6000, status: 'ชำระครบ', slipImage: '' },
-            { date: '2027-09-18', type: 'income', category: 'อีเว้นท์', title: 'งานสัมมนาวิชาการประจำปี', client: 'บริษัท เอบีซี จำกัด', amount: 12000, status: 'ชำระครบ', slipImage: '' },
-            { date: '2027-11-22', type: 'income', category: 'งานแต่ง', title: 'พรีเวดดิ้งเขาใหญ่', client: 'คุณก้อง - คุณแพร', amount: 14000, status: 'รอชำระ', slipImage: '' },
-            { date: '2027-11-22', type: 'expense', category: 'ค่าเดินทาง', title: 'ค่าน้ำมันทริปเขาใหญ่', client: '', amount: 2400, status: '', slipImage: '' }
-        ];
-
-        // ==========================================
-        // 2. Initialize & Storage (Firebase)
-        // ==========================================
-        async function initApp() {
-            lucide.createIcons();
-            setFormType('income');
-            switchTab('record');
-
-            try {
-                if (typeof __firebase_config !== 'undefined') {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    db = getFirestore(app);
-                    auth = getAuth(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                    currentUser = auth.currentUser;
-                    updateSyncUI('connected', 'ซิงค์ข้อมูลถาวรแล้ว');
-
-                    const txCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions');
-                    onSnapshot(txCol, (snapshot) => {
-                        const list = [];
-                        snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
-                        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                        allTransactions = list;
-                        refreshAllViews();
-                    }, (err) => {
-                        console.error('Snapshot error:', err);
-                        updateSyncUI('error', 'ออฟไลน์');
-                    });
-                } else {
-                    updateSyncUI('offline', 'โหมดชั่วคราว');
-                    allTransactions = SAMPLE_DATA_2027.map((item, i) => ({ id: 'sample_' + i, ...item }));
-                    refreshAllViews();
-                }
-            } catch (err) {
-                console.error('Init error:', err);
-                updateSyncUI('offline', 'โหมดออฟไลน์');
-                refreshAllViews();
+        function setFormType(type) {
+            formType = type;
+            const bInc = document.getElementById('btnTypeIncome');
+            const bExp = document.getElementById('btnTypeExpense');
+            const fInc = document.getElementById('incomeFields');
+            const fExp = document.getElementById('expenseFields');
+            const lbl = document.getElementById('amountLabel');
+            if (type === 'income') {
+                bInc.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+                bExp.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white';
+                fInc.classList.remove('hidden'); fExp.classList.add('hidden');
+                lbl.innerHTML = 'จำนวนเงินที่ได้รับ (บาท) <span class="text-rose-400">*</span>';
+            } else {
+                bExp.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-rose-500/20 text-rose-400 border border-rose-500/40';
+                bInc.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white';
+                fExp.classList.remove('hidden'); fInc.classList.add('hidden');
+                lbl.innerHTML = 'จำนวนเงินที่จ่าย (บาท) <span class="text-rose-400">*</span>';
             }
         }
 
-        function updateSyncUI(status, text) {
-            const dot = document.getElementById('syncDot');
-            const label = document.getElementById('syncText');
-            if (!dot || !label) return;
-            label.textContent = text;
-            dot.className = 'w-2 h-2 rounded-full ' + (
-                status === 'connected' ? 'bg-emerald-400' :
-                status === 'error' ? 'bg-rose-400' : 'bg-amber-400'
-            );
-        }
-
-        function refreshAllViews() {
-            document.getElementById('navBadgeCount').textContent = allTransactions.length;
-            renderHistoryTab();
-            renderMonthlyTab();
-            renderAnnualTab();
-        }
-
-        // ==========================================
-        // 3. Tab Switching
-        // ==========================================
-        window.switchTab = function(tabName) {
+        function switchTab(tab) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-            const target = document.getElementById('tab-' + tabName);
-            if (target) target.classList.remove('hidden');
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.className = 'tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-rim-500 text-studio-950 shadow-md shadow-rim-500/20';
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                if (b.dataset.tab === tab) {
+                    b.className = 'tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-rim-500 text-studio-950';
                 } else {
-                    btn.className = 'tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-zinc-400 hover:text-white hover:bg-studio-850';
+                    b.className = 'tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-studio-850 text-zinc-300 hover:text-white border border-studio-700';
                 }
             });
+            if (tab === 'history') renderHistory();
+            if (tab === 'monthly') renderMonthly();
+            if (tab === 'annual') renderAnnual();
+        }
 
-            if (tabName === 'monthly') renderMonthlyTab();
-            if (tabName === 'annual') renderAnnualTab();
-            if (tabName === 'history') renderHistoryTab();
-            lucide.createIcons();
-        };
-
-        // ==========================================
-        // 4. Form Logic & Slip Image Compression
-        // ==========================================
-        window.setFormType = function(type) {
-            currentFormType = type;
-            const btnIn = document.getElementById('btnTypeIncome');
-            const btnEx = document.getElementById('btnTypeExpense');
-            const inFields = document.getElementById('incomeFields');
-            const exFields = document.getElementById('expenseFields');
-            const amtLabel = document.getElementById('amountLabel');
-            const slipLabel = document.getElementById('slipLabel');
-            const iconBar = document.getElementById('recordHeaderIcon');
-
-            if (type === 'income') {
-                btnIn.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-rim-500 text-studio-950 shadow-sm';
-                btnEx.className = 'py-3 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white';
-                inFields.classList.remove('hidden');
-                exFields.classList.add('hidden');
-                amtLabel.innerHTML = 'จำนวนเงินที่ได้รับ (บาท) <span class="text-rose-400">*</span>';
-                slipLabel.textContent = 'แนบรูปสลิปโอนเงิน (ย่อขนาดอัตโนมัติ)';
-                iconBar.className = 'w-2 h-6 rounded-full bg-rim-400 inline-block';
-            } else {
-                btnEx.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-rose-500 text-white shadow-sm';
-                btnIn.className = 'py-3 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white';
-                inFields.classList.add('hidden');
-                exFields.classList.remove('hidden');
-                amtLabel.innerHTML = 'จำนวนเงินที่จ่ายไป (บาท) <span class="text-rose-400">*</span>';
-                slipLabel.textContent = 'แนบรูปใบเสร็จ / สลิปโอนเงิน (ทางเลือก)';
-                iconBar.className = 'w-2 h-6 rounded-full bg-rose-500 inline-block';
-            }
-        };
-
-        window.handleSlipUpload = function(event) {
+        function handleSlipUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
-                    // Compress image via Canvas to keep Base64 small for Firestore
-                    const maxDim = 900;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-                        else { w = Math.round(w * maxDim / h); h = maxDim; }
-                    }
                     const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    currentSlipBase64 = canvas.toDataURL('image/jpeg', 0.7);
-
-                    document.getElementById('slipPreviewImg').src = currentSlipBase64;
-                    document.getElementById('slipPreviewBox').classList.remove('hidden');
-                    showToast('แนบรูปสลิปพร้อมใช้งานแล้ว');
+                    let w = img.width, h = img.height;
+                    if (w > 900) { h = (900 / w) * h; w = 900; }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    currentSlip = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('slipPreview').src = currentSlip;
+                    document.getElementById('slipPreviewWrap').classList.remove('hidden');
+                    document.getElementById('slipStatus').textContent = 'แนบสลิปเรียบร้อยแล้ว';
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
-        };
+        }
+        function removeSlip() {
+            currentSlip = '';
+            document.getElementById('txSlip').value = '';
+            document.getElementById('slipPreviewWrap').classList.add('hidden');
+            document.getElementById('slipStatus').textContent = 'คลิกเพื่อเลือกรูปสลิป (ย่อขนาดอัตโนมัติ)';
+        }
 
-        window.clearSlipImage = function() {
-            currentSlipBase64 = '';
-            document.getElementById('slipFileInput').value = '';
-            document.getElementById('slipPreviewBox').classList.add('hidden');
-            document.getElementById('slipPreviewImg').src = '';
-        };
-
-        window.handleFormSubmit = async function(e) {
+        async function handleFormSubmit(e) {
             e.preventDefault();
-            const isIncome = currentFormType === 'income';
             const editId = document.getElementById('editId').value;
+            const category = formType === 'income'
+                ? document.querySelector('input[name="jobCategory"]:checked').value
+                : document.querySelector('input[name="expenseCategory"]:checked').value;
+            const title = formType === 'income'
+                ? (document.getElementById('txTitleIncome').value.trim() || category)
+                : (document.getElementById('txTitleExpense').value.trim() || category);
 
-            const title = isIncome
-                ? document.getElementById('txTitleIncome').value.trim()
-                : document.getElementById('txTitleExpense').value.trim();
-
-            if (!title) {
-                showToast(isIncome ? 'กรุณากรอกชื่องาน / รายละเอียด' : 'กรุณากรอกว่าซื้ออะไร / จ่ายค่าอะไรไป', 'error');
-                return;
-            }
-
-            const category = isIncome
-                ? (document.querySelector('input[name="jobCategory"]:checked')?.value || 'อื่นๆ')
-                : (document.querySelector('input[name="expenseCategory"]:checked')?.value || 'อื่นๆ');
-
-            const payload = {
+            const item = {
+                id: editId || 'tx_' + Date.now(),
+                type: formType,
                 date: document.getElementById('txDate').value,
-                type: currentFormType,
+                amount: Number(document.getElementById('txAmount').value),
                 category,
                 title,
-                client: isIncome ? document.getElementById('txClient').value.trim() : '',
-                amount: parseFloat(document.getElementById('txAmount').value) || 0,
-                status: isIncome ? document.getElementById('txStatus').value : '',
-                slipImage: currentSlipBase64 || '',
-                updatedAt: new Date().toISOString()
+                client: formType === 'income' ? document.getElementById('txClient').value.trim() : '',
+                status: formType === 'income' ? document.getElementById('txStatus').value : 'ชำระครบ',
+                slip: currentSlip
             };
-
-            const id = editId || ('tx_' + Date.now());
-            if (db && currentUser) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', id), payload);
-                    showToast(editId ? 'แก้ไขรายการเรียบร้อยแล้ว' : 'บันทึกรายการสำเร็จ');
-                } catch (err) {
-                    console.error('Save error:', err);
-                    showToast('บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
-                    return;
-                }
-            } else {
-                if (editId) {
-                    const idx = allTransactions.findIndex(t => t.id === editId);
-                    if (idx !== -1) allTransactions[idx] = { id, ...payload };
-                } else {
-                    allTransactions.unshift({ id, ...payload });
-                }
-                refreshAllViews();
-                showToast(editId ? 'แก้ไขรายการเรียบร้อยแล้ว' : 'บันทึกรายการสำเร็จ');
-            }
-
+            await putItem(item);
+            transactions = await loadAll();
+            updateBadge();
             resetForm();
-        };
+            alert(editId ? 'อัปเดตรายการเรียบร้อยแล้ว' : 'บันทึกรายการเรียบร้อยแล้ว');
+        }
 
         function resetForm() {
-            document.getElementById('txForm').reset();
             document.getElementById('editId').value = '';
-            document.getElementById('txDate').value = '2027-01-15';
+            document.getElementById('txAmount').value = '';
+            document.getElementById('txTitleIncome').value = '';
+            document.getElementById('txTitleExpense').value = '';
+            document.getElementById('txClient').value = '';
             document.getElementById('recordHeaderText').textContent = 'บันทึกรายรับ / รายจ่ายใหม่';
-            document.getElementById('btnSubmitForm').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>บันทึกรายการ</span>`;
-            document.getElementById('btnCancelEdit').classList.add('hidden');
-            clearSlipImage();
-            setFormType('income');
-            lucide.createIcons();
+            document.getElementById('submitBtn').textContent = 'บันทึกรายการ';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            removeSlip();
         }
 
-        window.cancelEdit = function() {
-            resetForm();
-        };
-
-        window.editTransaction = function(id) {
-            const tx = allTransactions.find(t => t.id === id);
-            if (!tx) return;
-
+        function editTx(id) {
+            const t = transactions.find(x => x.id === id);
+            if (!t) return;
             switchTab('record');
-            document.getElementById('editId').value = tx.id;
-            document.getElementById('recordHeaderText').textContent = 'แก้ไขรายการที่เลือก';
-            document.getElementById('btnSubmitForm').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>บันทึกการแก้ไข</span>`;
-            document.getElementById('btnCancelEdit').classList.remove('hidden');
-
-            setFormType(tx.type);
-            document.getElementById('txDate').value = tx.date || '2027-01-15';
-            document.getElementById('txAmount').value = tx.amount || '';
-
-            if (tx.type === 'income') {
-                const r = document.querySelector(`input[name="jobCategory"][value="${tx.category}"]`);
+            setFormType(t.type);
+            document.getElementById('editId').value = t.id;
+            document.getElementById('txDate').value = t.date;
+            document.getElementById('txAmount').value = t.amount;
+            if (t.type === 'income') {
+                const r = document.querySelector(`input[name="jobCategory"][value="${t.category}"]`);
                 if (r) r.checked = true;
-                document.getElementById('txTitleIncome').value = tx.title || '';
-                document.getElementById('txClient').value = tx.client || '';
-                document.getElementById('txStatus').value = tx.status || 'ชำระครบ';
+                document.getElementById('txTitleIncome').value = t.title || '';
+                document.getElementById('txClient').value = t.client || '';
+                document.getElementById('txStatus').value = t.status || 'ชำระครบ';
             } else {
-                const r = document.querySelector(`input[name="expenseCategory"][value="${tx.category}"]`);
+                const r = document.querySelector(`input[name="expenseCategory"][value="${t.category}"]`);
                 if (r) r.checked = true;
-                document.getElementById('txTitleExpense').value = tx.title || '';
+                document.getElementById('txTitleExpense').value = t.title || '';
             }
+            currentSlip = t.slip || '';
+            if (currentSlip) {
+                document.getElementById('slipPreview').src = currentSlip;
+                document.getElementById('slipPreviewWrap').classList.remove('hidden');
+                document.getElementById('slipStatus').textContent = 'มีรูปสลิปแนบอยู่';
+            } else { removeSlip(); }
+            document.getElementById('recordHeaderText').textContent = 'แก้ไขรายการ';
+            document.getElementById('submitBtn').textContent = 'บันทึกการแก้ไข';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+        }
 
-            if (tx.slipImage) {
-                currentSlipBase64 = tx.slipImage;
-                document.getElementById('slipPreviewImg').src = tx.slipImage;
-                document.getElementById('slipPreviewBox').classList.remove('hidden');
-            } else {
-                clearSlipImage();
-            }
+        async function deleteTx(id) {
+            if (!confirm('ต้องการลบรายการนี้ใช่หรือไม่?')) return;
+            await deleteItem(id);
+            transactions = await loadAll();
+            updateBadge();
+            renderHistory();
+        }
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            lucide.createIcons();
-        };
+        function updateBadge() {
+            document.getElementById('navBadgeCount').textContent = transactions.length;
+        }
 
-        // ==========================================
-        // 5. Render History Tab
-        // ==========================================
-        window.renderHistoryTab = function() {
-            const monthVal = document.getElementById('histMonthFilter').value;
-            const typeVal = document.getElementById('histTypeFilter').value;
-            const searchVal = document.getElementById('histSearch').value.trim().toLowerCase();
+        function renderHistory() {
+            const q = document.getElementById('filterSearch').value.toLowerCase();
+            const m = document.getElementById('filterMonth').value;
+            const tp = document.getElementById('filterType').value;
+            const list = transactions.filter(t => {
+                const okQ = !q || (t.title||'').toLowerCase().includes(q) || (t.category||'').toLowerCase().includes(q) || (t.client||'').toLowerCase().includes(q);
+                const okM = m === 'all' || (t.date||'').slice(5,7) === m;
+                const okT = tp === 'all' || t.type === tp;
+                return okQ && okM && okT;
+            }).sort((a,b) => (b.date||'').localeCompare(a.date||''));
 
-            const list = allTransactions.filter(tx => {
-                if (monthVal !== 'all' && (!tx.date || tx.date.substring(5, 7) !== monthVal)) return false;
-                if (typeVal !== 'all' && tx.type !== typeVal) return false;
-                if (searchVal) {
-                    const hay = `${tx.title} ${tx.client || ''} ${tx.category} ${tx.status || ''}`.toLowerCase();
-                    if (!hay.includes(searchVal)) return false;
-                }
-                return true;
-            });
-
-            const tbody = document.getElementById('historyTableBody');
-            const empty = document.getElementById('historyEmpty');
-
-            if (list.length === 0) {
-                tbody.innerHTML = '';
-                empty.classList.remove('hidden');
+            const wrap = document.getElementById('historyList');
+            if (!list.length) {
+                wrap.innerHTML = `<div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-8 text-center text-sm text-zinc-500">ยังไม่มีรายการ</div>`;
                 return;
             }
-            empty.classList.add('hidden');
-
-            tbody.innerHTML = list.map(tx => {
-                const isIncome = tx.type === 'income';
-                const badgeColor = isIncome
-                    ? 'bg-rim-500/10 text-rim-300 border-rim-500/25'
-                    : 'bg-rose-500/10 text-rose-300 border-rose-500/25';
-
-                const slipBtn = tx.slipImage
-                    ? `<button onclick="openLightbox('${tx.slipImage}', '${escapeHtml(tx.title)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 text-xs transition" title="ดูรูปสลิป">
-                           <i data-lucide="image" class="w-3.5 h-3.5"></i> ดูสลิป
-                       </button>`
-                    : `<span class="text-zinc-600 text-xs">-</span>`;
-
-                return `
-                    <tr class="hover:bg-studio-850/60 transition">
-                        <td class="py-3.5 px-4 whitespace-nowrap text-xs text-zinc-400">${formatThaiDate(tx.date)}</td>
-                        <td class="py-3.5 px-4">
-                            <div class="font-medium text-zinc-100 text-sm">${escapeHtml(tx.title)}</div>
-                            <div class="text-xs text-zinc-500 mt-0.5 flex flex-wrap items-center gap-2">
-                                ${tx.client ? `<span>ลูกค้า: ${escapeHtml(tx.client)}</span>` : ''}
-                                ${isIncome && tx.status ? `<span class="text-[11px] px-1.5 py-0.2 rounded bg-studio-800 border border-studio-700 text-zinc-300">${tx.status}</span>` : ''}
-                            </div>
-                        </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-medium border ${badgeColor}">${escapeHtml(tx.category)}</span>
-                        </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap text-center">${slipBtn}</td>
-                        <td class="py-3.5 px-4 whitespace-nowrap text-right font-semibold ${isIncome ? 'text-emerald-400' : 'text-rose-400'}">
-                            ${isIncome ? '+' : '-'}${formatTHB(tx.amount)}
-                        </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap text-center">
-                            <div class="flex items-center justify-center gap-1">
-                                <button onclick="editTransaction('${tx.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rim-400 hover:bg-studio-800 transition" title="แก้ไข"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                                <button onclick="confirmDelete('${tx.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-studio-800 transition" title="ลบ"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+            wrap.innerHTML = list.map(t => {
+                const inc = t.type === 'income';
+                return `<div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${inc ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${t.category}</span>
+                            <span class="text-[11px] text-zinc-500">${t.date}</span>
+                            ${inc && t.status ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-studio-800 text-zinc-300 border border-studio-700">${t.status}</span>` : ''}
+                        </div>
+                        <p class="text-sm font-medium text-white">${t.title} ${t.client ? `<span class="text-xs text-zinc-400">(${t.client})</span>` : ''}</p>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-3">
+                        <span class="font-bold text-base ${inc ? 'text-emerald-400' : 'text-rose-400'}">${inc ? '+' : '-'}${fmt(t.amount)}</span>
+                        <div class="flex gap-1.5">
+                            ${t.slip ? `<button onclick="openSlip('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rim-500/15 text-rim-400 border border-rim-500/30">ดูสลิป</button>` : ''}
+                            <button onclick="editTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-zinc-300">แก้ไข</button>
+                            <button onclick="deleteTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-rose-400">ลบ</button>
+                        </div>
+                    </div>
+                </div>`;
             }).join('');
+        }
 
-            lucide.createIcons();
-        };
+        function openSlip(id) {
+            const t = transactions.find(x => x.id === id);
+            if (!t || !t.slip) return;
+            document.getElementById('slipModalImg').src = t.slip;
+            document.getElementById('slipModal').classList.remove('hidden');
+        }
+        function closeSlipModal() { document.getElementById('slipModal').classList.add('hidden'); }
 
-        // ==========================================
-        // 6. Render Monthly Summary Tab + Smart Text
-        // ==========================================
-        window.renderMonthlyTab = function() {
-            const mVal = document.getElementById('monthlyPicker').value;
-            const mName = THAI_MONTHS_FULL[parseInt(mVal, 10) - 1] || '';
+        function destroyChart(k) { if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
 
-            const data = allTransactions.filter(tx => tx.date && tx.date.substring(5, 7) === mVal);
-
-            let income = 0, expense = 0, jobsCount = 0;
-            const jobTotals = {};
-            const expTotals = {};
-
-            data.forEach(tx => {
-                const amt = Number(tx.amount) || 0;
-                if (tx.type === 'income') {
-                    income += amt;
-                    jobsCount++;
-                    jobTotals[tx.category] = (jobTotals[tx.category] || 0) + amt;
-                } else {
-                    expense += amt;
-                    expTotals[tx.category] = (expTotals[tx.category] || 0) + amt;
-                }
-            });
-
-            const profit = income - expense;
-
-            // Update KPIs
-            document.getElementById('mKpiIncome').textContent = formatTHB(income);
-            document.getElementById('mKpiExpense').textContent = formatTHB(expense);
-            const profitEl = document.getElementById('mKpiProfit');
-            profitEl.textContent = (profit >= 0 ? '+' : '-') + formatTHB(Math.abs(profit));
-            profitEl.className = 'text-2xl font-bold ' + (profit >= 0 ? 'text-emerald-400' : 'text-rose-400');
-            document.getElementById('mKpiJobs').textContent = `${jobsCount} งาน`;
-
-            // Smart Summary Text
-            let smartText = '';
-            if (data.length === 0) {
-                smartText = `ยังไม่มีการบันทึกรายรับ-รายจ่ายในเดือน${mName} 2027`;
-            } else {
-                const profitWord = profit >= 0
-                    ? `<strong class="text-emerald-400">กำไรสุทธิ +${formatTHB(profit)}</strong>`
-                    : `<strong class="text-rose-400">ขาดทุนสุทธิ -${formatTHB(Math.abs(profit))}</strong>`;
-
-                const topJob = Object.entries(jobTotals).sort((a, b) => b[1] - a[1])[0];
-                const topExp = Object.entries(expTotals).sort((a, b) => b[1] - a[1])[0];
-
-                smartText = `สรุปประจำเดือน <strong>${mName} 2027</strong>: คุณมี ${profitWord} จากงานทั้งหมด <strong>${jobsCount} งาน</strong>`;
-                if (topJob) smartText += ` ประเภทงานที่ทำรายได้สูงสุดคือ <strong class="text-rim-400">${topJob[0]} (${formatTHB(topJob[1])})</strong>`;
-                if (topExp) smartText += ` และรายจ่ายส่วนใหญ่หมดไปกับ <strong class="text-rose-300">${topExp[0]} (${formatTHB(topExp[1])})</strong>`;
-            }
-            document.getElementById('monthlySmartText').innerHTML = smartText;
-
-            // Bar Chart: Income vs Expense
-            const barCtx = document.getElementById('monthlyBarChart').getContext('2d');
-            if (monthlyBarChart) monthlyBarChart.destroy();
-            monthlyBarChart = new Chart(barCtx, {
+        function renderMonthly() {
+            const mv = document.getElementById('monthlySelect').value;
+            const mi = parseInt(mv, 10) - 1;
+            const items = transactions.filter(t => (t.date||'').slice(5,7) === mv);
+            const inc = items.filter(t => t.type==='income').reduce((s,t) => s + t.amount, 0);
+            const exp = items.filter(t => t.type==='expense').reduce((s,t) => s + t.amount, 0);
+            const prof = inc - exp;
+            document.getElementById('monthlySummaryBox').innerHTML = `
+                <p class="text-base text-white mb-1">${prof > 0 ? `🎉 เดือน${MONTHS_TH[mi]} 2027 กำไรสุทธิ <b class="text-emerald-400">${fmt(prof)}</b>` : prof < 0 ? `⚠️ เดือน${MONTHS_TH[mi]} 2027 ขาดทุน <b class="text-rose-400">${fmt(Math.abs(prof))}</b>` : `เดือน${MONTHS_TH[mi]} 2027 เท่าทุน`}</p>
+                <p class="text-xs text-zinc-400">รายรับ ${fmt(inc)} • รายจ่าย ${fmt(exp)} • จำนวน ${items.length} รายการ</p>`;
+            destroyChart('mBar');
+            charts.mBar = new Chart(document.getElementById('monthlyBarChart'), {
                 type: 'bar',
-                data: {
-                    labels: ['รายรับรวม', 'รายจ่ายรวม', 'กำไร/ขาดทุน'],
-                    datasets: [{
-                        data: [income, expense, profit],
-                        backgroundColor: ['#fbbf24', '#f43f5e', profit >= 0 ? '#10b981' : '#e11d48'],
-                        borderRadius: 8,
-                        maxBarThickness: 64
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: '#d4d4d8', font: { family: 'Prompt' } } },
-                        y: { grid: { color: 'rgba(45,45,56,0.5)' }, ticks: { color: '#a1a1aa', font: { family: 'Prompt' } } }
-                    }
-                }
+                data: { labels: ['รายรับ','รายจ่าย','กำไรสุทธิ'], datasets: [{ data: [inc, exp, prof], backgroundColor: ['#10b981','#f43f5e','#f59e0b'], borderRadius: 8 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#a1a1aa' } }, y: { ticks: { color: '#a1a1aa' }, grid: { color: '#27272e' } } } }
             });
-
-            // Doughnut Chart: Job Categories
-            const jobLabels = Object.keys(jobTotals);
-            const jobValues = Object.values(jobTotals);
-            const jobCtx = document.getElementById('monthlyJobChart').getContext('2d');
-            if (monthlyJobChart) monthlyJobChart.destroy();
-            monthlyJobChart = new Chart(jobCtx, {
+            const byC = {};
+            items.filter(t => t.type==='income').forEach(t => byC[t.category] = (byC[t.category]||0) + t.amount);
+            destroyChart('mPie');
+            charts.mPie = new Chart(document.getElementById('monthlyPieChart'), {
                 type: 'doughnut',
-                data: {
-                    labels: jobLabels.length ? jobLabels : ['ยังไม่มีรายรับ'],
-                    datasets: [{
-                        data: jobValues.length ? jobValues : [1],
-                        backgroundColor: jobLabels.length ? jobLabels.map(k => JOB_COLORS[k] || '#94a3b8') : ['#2d2d38'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '66%',
-                    plugins: {
-                        legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { family: 'Prompt', size: 12 }, padding: 14 } }
-                    }
-                }
+                data: { labels: Object.keys(byC).length ? Object.keys(byC) : ['ไม่มีข้อมูล'], datasets: [{ data: Object.values(byC).length ? Object.values(byC) : [1], backgroundColor: ['#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#6b7280'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { size: 11 } } } } }
             });
-        };
+        }
 
-        // ==========================================
-        // 7. Render Annual Summary Tab (2027)
-        // ==========================================
-        window.renderAnnualTab = function() {
-            const mIncome = new Array(12).fill(0);
-            const mExpense = new Array(12).fill(0);
-            const mProfit = new Array(12).fill(0);
-            const jobTotals = {};
-            const expTotals = {};
-
-            let totalIncome = 0, totalExpense = 0, totalJobs = 0;
-
-            allTransactions.forEach(tx => {
-                if (!tx.date) return;
-                const amt = Number(tx.amount) || 0;
-                const mIdx = parseInt(tx.date.substring(5, 7), 10) - 1;
-                if (tx.type === 'income') {
-                    totalIncome += amt;
-                    totalJobs++;
-                    jobTotals[tx.category] = (jobTotals[tx.category] || 0) + amt;
-                    if (mIdx >= 0 && mIdx < 12) mIncome[mIdx] += amt;
-                } else {
-                    totalExpense += amt;
-                    expTotals[tx.category] = (expTotals[tx.category] || 0) + amt;
-                    if (mIdx >= 0 && mIdx < 12) mExpense[mIdx] += amt;
-                }
+        function renderAnnual() {
+            const mI = Array(12).fill(0), mE = Array(12).fill(0), mP = Array(12).fill(0), iC = {}, eC = {};
+            transactions.forEach(t => {
+                const m = parseInt((t.date||'').slice(5,7), 10) - 1;
+                if (m < 0 || m > 11) return;
+                if (t.type === 'income') { mI[m] += t.amount; iC[t.category] = (iC[t.category]||0) + t.amount; }
+                else { mE[m] += t.amount; eC[t.category] = (eC[t.category]||0) + t.amount; }
             });
-
-            for (let i = 0; i < 12; i++) mProfit[i] = mIncome[i] - mExpense[i];
-
-            const totalProfit = totalIncome - totalExpense;
-            const margin = totalIncome > 0 ? Math.round((totalProfit / totalIncome) * 100) : 0;
-
-            document.getElementById('aKpiIncome').textContent = formatTHB(totalIncome);
-            document.getElementById('aKpiExpense').textContent = formatTHB(totalExpense);
-            const pEl = document.getElementById('aKpiProfit');
-            pEl.textContent = (totalProfit >= 0 ? '+' : '-') + formatTHB(Math.abs(totalProfit));
-            pEl.className = 'text-xl sm:text-2xl font-bold ' + (totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400');
-            document.getElementById('aKpiMargin').textContent = margin + '%';
-            document.getElementById('aKpiJobs').textContent = `${totalJobs} งาน`;
-
-            // Annual Smart Summary
-            let smartAnnual = '';
-            if (allTransactions.length === 0) {
-                smartAnnual = 'ยังไม่มีข้อมูลประจำปี 2027 เริ่มบันทึกรายการงานแรกของคุณได้เลยครับ';
-            } else {
-                const maxInc = Math.max(...mIncome);
-                const bestMonthIdx = mIncome.indexOf(maxInc);
-                const topJob = Object.entries(jobTotals).sort((a, b) => b[1] - a[1])[0];
-
-                smartAnnual = `ตลอดปี <strong>2027</strong> คุณมีรายรับรวม <strong>${formatTHB(totalIncome)}</strong> จากทั้งหมด <strong>${totalJobs} งาน</strong> `;
-                if (maxInc > 0) smartAnnual += `เดือนที่ทำรายได้สูงสุดคือ <strong class="text-rim-400">${THAI_MONTHS_FULL[bestMonthIdx]} (${formatTHB(maxInc)})</strong> `;
-                if (topJob) smartAnnual += `ประเภทงานยอดฮิตที่ทำเงินมากที่สุดคือ <strong class="text-amber-300">${topJob[0]} (${formatTHB(topJob[1])})</strong> `;
-                smartAnnual += `และมีค่าใช้จ่ายรวมทั้งปี <strong>${formatTHB(totalExpense)}</strong> คิดเป็น${totalProfit >= 0 ? '<strong class="text-emerald-400">กำไรสุทธิ +' + formatTHB(totalProfit) + '</strong>' : '<strong class="text-rose-400">ขาดทุน -' + formatTHB(Math.abs(totalProfit)) + '</strong>'}`;
-            }
-            document.getElementById('annualSmartText').innerHTML = smartAnnual;
-
-            // Annual Trend Mixed Chart
-            const tCtx = document.getElementById('annualTrendChart').getContext('2d');
-            if (annualTrendChart) annualTrendChart.destroy();
-            annualTrendChart = new Chart(tCtx, {
-                type: 'bar',
-                data: {
-                    labels: THAI_MONTHS_SHORT,
-                    datasets: [
-                        { type: 'bar', label: 'รายรับ', data: mIncome, backgroundColor: '#fbbf24', borderRadius: 5 },
-                        { type: 'bar', label: 'รายจ่าย', data: mExpense, backgroundColor: 'rgba(244,63,94,0.8)', borderRadius: 5 },
-                        { type: 'line', label: 'กำไรสุทธิ', data: mProfit, borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.3, borderWidth: 2.5, pointRadius: 3 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: '#a1a1aa', font: { family: 'Prompt' } } },
-                        y: { grid: { color: 'rgba(45,45,56,0.5)' }, ticks: { color: '#a1a1aa', font: { family: 'Prompt' } } }
-                    }
-                }
+            for (let i=0;i<12;i++) mP[i] = mI[i] - mE[i];
+            const tI = mI.reduce((a,b)=>a+b,0), tE = mE.reduce((a,b)=>a+b,0), tP = tI - tE;
+            document.getElementById('annualSummaryBox').innerHTML = `
+                <h2 class="font-bold text-base text-rim-400 mb-1">สรุปทั้งปี 2027 — RIMLIGHT STUDIO</h2>
+                <p class="text-sm text-zinc-200">รายรับรวม <b class="text-emerald-400">${fmt(tI)}</b> • รายจ่ายรวม <b class="text-rose-400">${fmt(tE)}</b> • ${tP>=0 ? `กำไรสุทธิ <b class="text-rim-400">+${fmt(tP)}</b>` : `ขาดทุน <b class="text-rose-400">${fmt(tP)}</b>`}</p>`;
+            destroyChart('aLine');
+            charts.aLine = new Chart(document.getElementById('annualLineChart'), {
+                type: 'line',
+                data: { labels: MONTHS_SHORT, datasets: [{ label: 'รายรับ', data: mI, borderColor: '#10b981', tension: 0.35 }, { label: 'รายจ่าย', data: mE, borderColor: '#f43f5e', tension: 0.35 }, { label: 'กำไรสุทธิ', data: mP, borderColor: '#f59e0b', tension: 0.35, borderWidth: 2.5 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#d4d4d8' } } }, scales: { x: { ticks: { color: '#a1a1aa' } }, y: { ticks: { color: '#a1a1aa' }, grid: { color: '#27272e' } } } }
             });
-
-            // Annual Job Doughnut
-            const jLabels = Object.keys(jobTotals);
-            const jCtx = document.getElementById('annualJobChart').getContext('2d');
-            if (annualJobChart) annualJobChart.destroy();
-            annualJobChart = new Chart(jCtx, {
+            destroyChart('aInc');
+            charts.aInc = new Chart(document.getElementById('annualIncomePie'), {
                 type: 'doughnut',
-                data: {
-                    labels: jLabels.length ? jLabels : ['ไม่มีข้อมูล'],
-                    datasets: [{
-                        data: jLabels.length ? Object.values(jobTotals) : [1],
-                        backgroundColor: jLabels.length ? jLabels.map(k => JOB_COLORS[k] || '#94a3b8') : ['#2d2d38'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '64%',
-                    plugins: { legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { family: 'Prompt', size: 12 } } } }
-                }
+                data: { labels: Object.keys(iC).length ? Object.keys(iC) : ['ไม่มีข้อมูล'], datasets: [{ data: Object.values(iC).length ? Object.values(iC) : [1], backgroundColor: ['#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#6b7280'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { size: 11 } } } } }
             });
-
-            // Annual Expense Doughnut
-            const eLabels = Object.keys(expTotals);
-            const eCtx = document.getElementById('annualExpenseChart').getContext('2d');
-            if (annualExpenseChart) annualExpenseChart.destroy();
-            annualExpenseChart = new Chart(eCtx, {
+            destroyChart('aExp');
+            charts.aExp = new Chart(document.getElementById('annualExpensePie'), {
                 type: 'doughnut',
-                data: {
-                    labels: eLabels.length ? eLabels : ['ไม่มีข้อมูล'],
-                    datasets: [{
-                        data: eLabels.length ? Object.values(expTotals) : [1],
-                        backgroundColor: eLabels.length ? eLabels.map(k => EXPENSE_COLORS[k] || '#94a3b8') : ['#2d2d38'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '64%',
-                    plugins: { legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { family: 'Prompt', size: 12 } } } }
-                }
+                data: { labels: Object.keys(eC).length ? Object.keys(eC) : ['ไม่มีข้อมูล'], datasets: [{ data: Object.values(eC).length ? Object.values(eC) : [1], backgroundColor: ['#f43f5e','#fb923c','#a855f7','#6b7280'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { size: 11 } } } } }
             });
-        };
+        }
 
-        // ==========================================
-        // 8. Utilities: Lightbox, Delete, Seed, CSV
-        // ==========================================
-        window.openLightbox = function(src, caption) {
-            document.getElementById('lightboxImg').src = src;
-            document.getElementById('lightboxCaption').textContent = caption || 'รูปสลิป / ใบเสร็จ';
-            document.getElementById('lightboxModal').classList.remove('hidden');
-            document.getElementById('lightboxModal').classList.add('flex');
-        };
-        window.closeLightbox = function() {
-            document.getElementById('lightboxModal').classList.add('hidden');
-            document.getElementById('lightboxModal').classList.remove('flex');
-        };
-
-        window.confirmDelete = function(id) {
-            document.getElementById('confirmTitle').textContent = 'ยืนยันการลบรายการ';
-            document.getElementById('confirmDesc').textContent = 'รายการนี้และรูปสลิปที่แนบจะถูกลบออกอย่างถาวร';
-            confirmCallback = async () => {
-                if (db && currentUser) {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', id));
-                } else {
-                    allTransactions = allTransactions.filter(t => t.id !== id);
-                    refreshAllViews();
-                }
-                showToast('ลบรายการเรียบร้อยแล้ว');
-            };
-            document.getElementById('confirmModal').classList.remove('hidden');
-            document.getElementById('confirmModal').classList.add('flex');
-        };
-
-        window.confirmClearAll = function() {
-            if (allTransactions.length === 0) return showToast('ไม่มีข้อมูลให้ล้าง', 'error');
-            document.getElementById('confirmTitle').textContent = 'ล้างข้อมูลทั้งหมด?';
-            document.getElementById('confirmDesc').textContent = 'ข้อมูลทั้งหมดจะถูกลบเพื่อเริ่มใช้งานจริงในปี 2027';
-            confirmCallback = async () => {
-                if (db && currentUser) {
-                    const batch = writeBatch(db);
-                    allTransactions.forEach(t => batch.delete(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', t.id)));
-                    await batch.commit();
-                } else {
-                    allTransactions = [];
-                    refreshAllViews();
-                }
-                showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
-            };
-            document.getElementById('confirmModal').classList.remove('hidden');
-            document.getElementById('confirmModal').classList.add('flex');
-        };
-
-        window.closeConfirm = function() {
-            document.getElementById('confirmModal').classList.add('hidden');
-            document.getElementById('confirmModal').classList.remove('flex');
-            confirmCallback = null;
-        };
-        document.getElementById('btnConfirmAction').addEventListener('click', async () => {
-            if (confirmCallback) await confirmCallback();
-            closeConfirm();
-        });
-
-        window.seedSampleData = async function() {
-            if (db && currentUser) {
-                const batch = writeBatch(db);
-                SAMPLE_DATA_2027.forEach((item, idx) => {
-                    const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', `sample_${Date.now()}_${idx}`);
-                    batch.set(ref, item);
-                });
-                await batch.commit();
-            } else {
-                allTransactions = [...SAMPLE_DATA_2027.map((item, i) => ({ id: `sample_${Date.now()}_${i}`, ...item })), ...allTransactions];
-                refreshAllViews();
-            }
-            showToast('เติมข้อมูลตัวอย่างปี 2027 แล้ว');
-        };
-
-        window.exportCSV = function() {
-            if (allTransactions.length === 0) return showToast('ไม่มีข้อมูลสำหรับส่งออก', 'error');
-            const headers = ['วันที่', 'ประเภท', 'หมวดหมู่', 'รายละเอียด/ชื่องาน', 'ลูกค้า', 'สถานะ', 'จำนวนเงิน (บาท)'];
-            const rows = allTransactions.map(tx => [
-                tx.date,
-                tx.type === 'income' ? 'รายรับ' : 'รายจ่าย',
-                tx.category,
-                `"${(tx.title || '').replace(/"/g, '""')}"`,
-                `"${(tx.client || '').replace(/"/g, '""')}"`,
-                tx.status || '',
-                tx.type === 'income' ? tx.amount : -tx.amount
-            ]);
-            const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        function exportCSV() {
+            let csv = '\uFEFFวันที่,ประเภท,หมวดหมู่,รายการ,ลูกค้า,สถานะ,จำนวนเงิน\n';
+            transactions.forEach(t => csv += `"${t.date}","${t.type==='income'?'รายรับ':'รายจ่าย'}","${t.category}","${(t.title||'').replace(/"/g,'""')}","${(t.client||'').replace(/"/g,'""')}","${t.status||''}",${t.amount}\n`);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'rimlight-studio-2027.csv';
-            a.click();
-            showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
-        };
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'rimlight-studio-2027.csv'; a.click();
+        }
+        function exportBackupJSON() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' }));
+            a.download = `rimlight-backup-2027-${new Date().toISOString().slice(0,10)}.json`; a.click();
+        }
+        async function importBackupJSON(e) {
+            const f = e.target.files[0]; if (!f) return;
+            try {
+                const data = JSON.parse(await f.text());
+                if (!Array.isArray(data)) throw new Error();
+                for (const item of data) if (item && item.id) await putItem(item);
+                transactions = await loadAll(); updateBadge(); renderHistory();
+                alert(`กู้คืนสำเร็จ (${data.length} รายการ)`);
+            } catch { alert('ไฟล์ไม่ถูกต้อง'); }
+            e.target.value = '';
+        }
+        async function seedSampleData() {
+            if (!confirm('เติมข้อมูลตัวอย่างปี 2027?')) return;
+            const demo = [
+                { id: 'd1', type: 'income', date: '2027-01-12', amount: 4500, category: 'รับปริญญา', title: 'รับปริญญา มมส. (ครึ่งวัน)', client: 'น้องมิน', status: 'ชำระครบ', slip: '' },
+                { id: 'd2', type: 'expense', date: '2027-01-12', amount: 450, category: 'ค่าเดินทาง', title: 'ค่าน้ำมันไปกลับ', client: '', status: 'ชำระครบ', slip: '' },
+                { id: 'd3', type: 'income', date: '2027-01-25', amount: 8500, category: 'งานแต่ง', title: 'งานเช้า-เที่ยง', client: 'คุณเอ-คุณบี', status: 'ชำระครบ', slip: '' }
+            ];
+            for (const x of demo) await putItem(x);
+            transactions = await loadAll(); updateBadge();
+            alert('เติมข้อมูลตัวอย่างเรียบร้อยแล้ว');
+        }
+        async function clearAllData() {
+            if (!confirm('ล้างข้อมูลทั้งหมด? (กู้คืนไม่ได้)')) return;
+            await clearAllDB(); transactions = []; updateBadge(); renderHistory();
+        }
 
-        function formatTHB(num) {
-            return '฿' + Number(num || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 });
-        }
-        function formatThaiDate(iso) {
-            if (!iso) return '-';
-            const p = iso.split('-');
-            if (p.length !== 3) return iso;
-            return `${parseInt(p[2], 10)} ${THAI_MONTHS_SHORT[parseInt(p[1], 10) - 1] || ''} ${p[0]}`;
-        }
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        let toastTimer = null;
-        function showToast(msg, type = 'success') {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toastIcon');
-            document.getElementById('toastMsg').textContent = msg;
-            icon.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle-2');
-            icon.className = `w-4 h-4 ${type === 'error' ? 'text-rose-400' : 'text-emerald-400'}`;
-            lucide.createIcons();
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 3000);
-        }
-
-        window.addEventListener('DOMContentLoaded', initApp);
+        (async function init() {
+            const fm = document.getElementById('filterMonth'), ms = document.getElementById('monthlySelect');
+            MONTHS_TH.forEach((m, i) => {
+                const v = String(i+1).padStart(2,'0');
+                fm.innerHTML += `<option value="${v}">${m} 2027</option>`;
+                ms.innerHTML += `<option value="${v}">${m} 2027</option>`;
+            });
+            setFormType('income');
+            switchTab('record');
+            if (window.lucide) lucide.createIcons();
+            try { db = await openDB(); transactions = await loadAll(); updateBadge(); } catch(e) {}
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        })();
     </script>
 </body>
 </html>
