@@ -52,10 +52,29 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
         @media print {
+            @page { size: A4 portrait; margin: 15mm; }
             body { background: #fff !important; color: #111 !important; }
-            header, .no-print { display: none !important; }
-            #receiptModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
-            #receiptCard { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; color: #111 !important; }
+            header, main, #slipModal, .no-print { display: none !important; }
+            #receiptModal {
+                position: static !important;
+                background: #fff !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #receiptCard {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border: 1px solid #d4d4d8 !important;
+                background: #fff !important;
+                color: #111 !important;
+                padding: 28px !important;
+                border-radius: 12px !important;
+            }
+            #receiptCard .rc-text-muted { color: #52525b !important; }
+            #receiptCard .rc-text-main { color: #111827 !important; }
+            #receiptCard .rc-border { border-color: #e4e4e7 !important; }
+            #receiptCard .rc-bg-soft { background: #f4f4f5 !important; }
         }
     </style>
 </head>
@@ -295,7 +314,7 @@
             <div class="space-y-3">
                 <h3 class="text-base font-bold text-emerald-400 flex items-center gap-2">
                     <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                    <span>คิวที่สำเร็จแล้ว & ออกใบเสร็จร้าน RIMLIGHT</span>
+                    <span>คิวที่สำเร็จแล้ว & ออกใบเสร็จ RIMLIGHT PHOTO STUDIO</span>
                     <span id="completedCount" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0</span>
                 </h3>
                 <div id="completedBookingList" class="space-y-2.5"></div>
@@ -471,21 +490,34 @@
         </div>
     </div>
 
-    <!-- Receipt Modal -->
-    <div id="receiptModal" onclick="closeReceiptModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-        <div id="receiptCard" class="bg-studio-900 text-zinc-100 border border-rim-500/50 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex items-start justify-between border-b border-studio-700 pb-3">
+    <!-- Receipt Modal (ขนาดใหญ่ขึ้น อ่านง่าย พิมพ์ A4 สวย) -->
+    <div id="receiptModal" onclick="closeReceiptModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 overflow-y-auto">
+        <div id="receiptCard" class="bg-studio-900 text-zinc-100 border border-rim-500/50 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl my-auto" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between border-b rc-border border-studio-700 pb-4 gap-3">
                 <div>
                     <p class="text-[11px] uppercase tracking-widest text-rim-400 font-semibold">ใบเสร็จรับเงิน / หลักฐานการชำระ</p>
-                    <h3 class="text-xl font-bold text-white">ร้าน RIMLIGHT</h3>
-                    <p class="text-[11px] text-zinc-400">ออกในนามร้าน RIMLIGHT (ไม่ใช่บริษัท)</p>
+                    <h3 class="text-xl sm:text-2xl font-bold rc-text-main text-white tracking-wide mt-0.5">RIMLIGHT PHOTO STUDIO</h3>
+                    <p class="text-xs rc-text-muted text-zinc-400 mt-0.5">ออกในนาม RIMLIGHT PHOTO STUDIO</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">ชำระเสร็จสิ้น</span>
+                <span class="shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/40">ชำระเสร็จสิ้น</span>
             </div>
-            <div id="receiptBody" class="space-y-2 text-xs sm:text-sm"></div>
-            <div class="flex gap-2 pt-2 no-print">
-                <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-rim-500 text-studio-950 font-bold text-xs">พิมพ์ / บันทึก PDF</button>
-                <button onclick="closeReceiptModal()" class="px-4 py-2.5 rounded-xl border border-studio-700 text-zinc-300 text-xs">ปิด</button>
+
+            <div id="receiptBody" class="space-y-3 text-xs sm:text-sm"></div>
+
+            <div class="flex items-end justify-between pt-4 border-t rc-border border-studio-800 text-xs">
+                <div class="rc-text-muted text-zinc-500">
+                    <p>ขอบคุณที่ใช้บริการ</p>
+                    <p class="font-medium text-rim-500">RIMLIGHT PHOTO STUDIO</p>
+                </div>
+                <div class="text-center min-w-[140px]">
+                    <div class="border-b rc-border border-zinc-600 h-8 mb-1"></div>
+                    <p class="rc-text-muted text-zinc-400">ผู้รับเงิน / เจ้าของร้าน</p>
+                </div>
+            </div>
+
+            <div class="flex gap-2.5 pt-2 no-print">
+                <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-rim-500 hover:bg-rim-400 text-studio-950 font-bold text-xs sm:text-sm transition">พิมพ์ / บันทึก PDF (A4)</button>
+                <button onclick="closeReceiptModal()" class="px-5 py-2.5 rounded-xl border border-studio-700 hover:bg-studio-800 text-zinc-300 text-xs sm:text-sm transition">ปิด</button>
             </div>
         </div>
     </div>
@@ -595,11 +627,9 @@
                 const cloudTxIds = new Set(cloudTx.map(x => x.id));
                 const cloudBkIds = new Set(cloudBk.map(x => x.id));
 
-                // 1) ดึงข้อมูลจากชีตที่ยังไม่มีในเครื่อง (หรืออัปเดตให้ตรงกัน)
                 for (const t of cloudTx) await putStore(STORE_TX, t);
                 for (const b of cloudBk) await putStore(STORE_BK, b);
 
-                // 2) ดันประวัติเดิมที่มีในเครื่อง แต่ยังไม่มีในชีต -> ขึ้นชีตอัตโนมัติ
                 let pushed = 0;
                 const localTx = await getAllStore(STORE_TX);
                 for (const t of localTx) {
@@ -921,7 +951,7 @@
         }
         async function markBookingCompleted(id) {
             const b = bookings.find(x => x.id === id); if (!b) return;
-            if (!confirm('ยืนยันว่าชำระเสร็จสิ้นและงานสำเร็จแล้ว? ระบบจะย้ายเข้าลิสต์สำเร็จและออกใบเสร็จในนามร้าน RIMLIGHT')) return;
+            if (!confirm('ยืนยันว่าชำระเสร็จสิ้นและงานสำเร็จแล้ว? ระบบจะย้ายเข้าลิสต์สำเร็จและออกใบเสร็จ RIMLIGHT PHOTO STUDIO')) return;
             b.completed = true; b.balance = 0;
             b.completedAt = new Date().toISOString().slice(0, 10);
             b.receiptNo = b.receiptNo || 'RL-' + String(Date.now()).slice(-6);
@@ -1066,17 +1096,32 @@
         function openReceipt(id) {
             const b = bookings.find(x => x.id === id); if (!b) return;
             document.getElementById('receiptBody').innerHTML = `
-                <div class="flex justify-between"><span class="text-zinc-400">เลขที่ใบเสร็จ:</span><span class="font-semibold">${b.receiptNo || '-'}</span></div>
-                <div class="flex justify-between"><span class="text-zinc-400">วันที่ปิดยอด:</span><span>${b.completedAt || '-'}</span></div>
-                <div class="flex justify-between"><span class="text-zinc-400">ประเภทงาน:</span><span>${b.jobType}</span></div>
-                <div class="flex justify-between"><span class="text-zinc-400">วันที่ถ่าย / ช่วงเวลา:</span><span>${b.date} (${b.slot})</span></div>
-                <div class="flex justify-between"><span class="text-zinc-400">ลูกค้า:</span><span>${b.client || '-'}</span></div>
-                <div class="flex justify-between"><span class="text-zinc-400">สถานที่:</span><span>${b.location}</span></div>
-                <div class="flex justify-between"><span class="text-zinc-400">กำหนดส่งงาน:</span><span>${b.deliveryDate}</span></div>
-                <div class="border-t border-studio-700 pt-2 mt-2 space-y-1">
-                    <div class="flex justify-between"><span class="text-zinc-400">ราคาเต็ม:</span><span>${fmt(b.total)}</span></div>
-                    <div class="flex justify-between"><span class="text-zinc-400">มัดจำที่ชำระแล้ว:</span><span>${fmt(b.deposit)}</span></div>
-                    <div class="flex justify-between text-base font-bold text-emerald-400"><span>ยอดชำระสุทธิ:</span><span>${fmt(b.total)}</span></div>
+                <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-studio-950 rc-bg-soft border rc-border border-studio-800">
+                    <div>
+                        <p class="text-[11px] rc-text-muted text-zinc-400">เลขที่ใบเสร็จ</p>
+                        <p class="font-semibold rc-text-main text-white">${b.receiptNo || '-'}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] rc-text-muted text-zinc-400">วันที่ปิดยอด</p>
+                        <p class="font-semibold rc-text-main text-white">${b.completedAt || '-'}</p>
+                    </div>
+                </div>
+
+                <div class="space-y-2 py-1">
+                    <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">ลูกค้า</span><span class="font-medium rc-text-main text-right">${b.client || '-'}</span></div>
+                    <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">ประเภทงาน</span><span class="font-medium rc-text-main text-right">${b.jobType}</span></div>
+                    <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">วันที่ถ่าย / ช่วงเวลา</span><span class="rc-text-main text-right">${b.date} (${b.slot})</span></div>
+                    <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">สถานที่</span><span class="rc-text-main text-right">${b.location}</span></div>
+                    <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">กำหนดส่งงาน</span><span class="rc-text-main text-right">${b.deliveryDate}</span></div>
+                </div>
+
+                <div class="border-t rc-border border-studio-700 pt-3 space-y-2">
+                    <div class="flex justify-between"><span class="rc-text-muted text-zinc-400">ราคาเต็ม</span><span class="rc-text-main">${fmt(b.total)}</span></div>
+                    <div class="flex justify-between"><span class="rc-text-muted text-zinc-400">มัดจำที่ชำระแล้ว</span><span class="rc-text-main">${fmt(b.deposit)}</span></div>
+                    <div class="flex justify-between items-center text-base sm:text-lg font-bold text-emerald-500 pt-2 border-t border-dashed rc-border border-studio-800">
+                        <span>ยอดชำระสุทธิ</span>
+                        <span>${fmt(b.total)}</span>
+                    </div>
                 </div>`;
             document.getElementById('receiptModal').classList.remove('hidden');
         }
