@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>RIMLIGHT STUDIO — Finance Tracker 2027</title>
+    <title>RIMLIGHT STUDIO — Finance & Booking 2027</title>
 
     <!-- PWA Settings -->
     <meta name="theme-color" content="#0f0f13">
@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1042/1042339.png">
 
-    <!-- Google Fonts: Prompt & Noto Sans Thai -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -25,32 +25,18 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Prompt', 'Noto Sans Thai', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Prompt', 'Noto Sans Thai', 'sans-serif'] },
                     colors: {
-                        studio: {
-                            950: '#070709',
-                            900: '#0f0f13',
-                            850: '#16161c',
-                            800: '#1e1e26',
-                            700: '#2d2d38',
-                        },
-                        rim: {
-                            300: '#fcd34d',
-                            400: '#fbbf24',
-                            500: '#f59e0b',
-                            600: '#d97706',
-                        }
+                        studio: { 950: '#070709', 900: '#0f0f13', 850: '#16161c', 800: '#1e1e26', 700: '#2d2d38' },
+                        rim: { 300: '#fcd34d', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
                     }
                 }
             }
         }
     </script>
 
-    <!-- Chart.js -->
+    <!-- Chart.js & Lucide Icons -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
@@ -58,32 +44,26 @@
         ::-webkit-scrollbar-track { background: #0f0f13; }
         ::-webkit-scrollbar-thumb { background: #2d2d38; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
-
         .rim-glow { box-shadow: 0 0 28px -8px rgba(245, 158, 11, 0.28); }
         .rim-border-top { border-top: 1px solid rgba(245, 158, 11, 0.45); }
-        .glass-header {
-            background: rgba(15, 15, 19, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-        }
+        .glass-header { background: rgba(15, 15, 19, 0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85) sepia(0.8) saturate(2.5) hue-rotate(10deg); cursor: pointer; }
+        .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.85) sepia(0.8) saturate(2.5) hue-rotate(10deg);
-            cursor: pointer;
-        }
-
-        .fade-in { animation: fadeIn 0.22s ease-out forwards; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+        @media print {
+            body { background: #fff !important; color: #111 !important; }
+            header, .no-print { display: none !important; }
+            #receiptModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+            #receiptCard { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; color: #111 !important; }
         }
     </style>
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-rim-500/30 selection:text-rim-300">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-40 glass-header border-b border-studio-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
+    <header class="sticky top-0 z-40 glass-header border-b border-studio-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rim-400 via-rim-500 to-orange-700 p-[1.5px] rim-glow shrink-0">
                     <div class="w-full h-full bg-studio-950 rounded-[10px] flex items-center justify-center">
@@ -94,46 +74,59 @@
                     <h1 class="text-sm sm:text-lg font-bold tracking-wider text-white leading-tight">
                         RIMLIGHT <span class="text-rim-400 font-medium">STUDIO</span>
                     </h1>
-                    <p class="text-[10px] sm:text-xs text-zinc-400 tracking-wide">
-                        Finance Tracker 2027 • ระบบบัญชีช่างภาพ
-                    </p>
+                    <p class="text-[10px] sm:text-xs text-zinc-400">Finance & Booking 2027 • Auto-Save</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button onclick="exportBackupJSON()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[11px] font-medium text-rim-400 transition active:scale-95" title="สำรองข้อมูล JSON">
-                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">สำรอง</span>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Sync Status / Button -->
+                <button onclick="syncTwoWay(true)" id="syncBtn" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-xs text-zinc-300 transition active:scale-95" title="ซิงค์ข้อมูล 2 ทางกับ Google Sheets">
+                    <span class="w-2 h-2 rounded-full bg-amber-500" id="syncDot"></span>
+                    <span id="syncText" class="hidden md:inline">กำลังเชื่อมต่อ...</span>
                 </button>
-                <label class="cursor-pointer flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[11px] font-medium text-zinc-200 transition active:scale-95" title="กู้คืนข้อมูล JSON">
+
+                <!-- ปุ่ม Booking คิวถ่ายภาพ -->
+                <button onclick="switchTab('booking')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-rim-500 to-amber-600 hover:from-rim-400 hover:to-amber-500 text-studio-950 text-xs font-bold transition active:scale-95 shadow-lg shadow-rim-500/20">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Booking คิวถ่ายภาพ</span>
+                    <span class="sm:hidden">Booking</span>
+                </button>
+
+                <button onclick="exportBackupJSON()" class="hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-xs text-rim-400 transition" title="สำรองข้อมูล JSON">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                </button>
+                <label class="hidden sm:flex cursor-pointer items-center gap-1 px-2.5 py-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-xs text-zinc-200 transition" title="กู้คืนข้อมูล JSON">
                     <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">กู้คืน</span>
                     <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
                 </label>
-                <button onclick="exportCSV()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-[11px] font-medium text-zinc-200 transition active:scale-95" title="ส่งออก CSV">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
-                    <span class="hidden sm:inline">CSV</span>
+                <button onclick="exportCSV()" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-xs text-emerald-400 transition" title="ส่งออก CSV">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Tab Navigation Bar -->
+        <!-- Navigation Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-studio-800/70">
-            <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-2" id="mainNavTabs">
-                <button onclick="switchTab('record')" data-tab="record" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+            <nav class="flex items-center gap-1.5 overflow-x-auto py-2" id="mainNavTabs">
+                <button onclick="switchTab('record')" data-tab="record" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>บันทึกงาน</span>
                 </button>
-                <button onclick="switchTab('history')" data-tab="history" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+                <button onclick="switchTab('booking')" data-tab="booking" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+                    <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                    <span>Booking คิว</span>
+                    <span id="bookingBadgeCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-studio-800 text-rim-400 border border-studio-700">0</span>
+                </button>
+                <button onclick="switchTab('history')" data-tab="history" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
                     <i data-lucide="receipt" class="w-4 h-4"></i>
                     <span>ประวัติ & สลิป</span>
-                    <span id="navBadgeCount" class="ml-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-studio-800 text-zinc-300 border border-studio-700">0</span>
+                    <span id="navBadgeCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-studio-800 text-zinc-300 border border-studio-700">0</span>
                 </button>
-                <button onclick="switchTab('monthly')" data-tab="monthly" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+                <button onclick="switchTab('monthly')" data-tab="monthly" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
                     <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
                     <span>สรุปสิ้นเดือน</span>
                 </button>
-                <button onclick="switchTab('annual')" data-tab="annual" class="tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+                <button onclick="switchTab('annual')" data-tab="annual" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
                     <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                     <span>สรุปทั้งปี 2027</span>
                 </button>
@@ -141,10 +134,177 @@
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
 
-        <!-- TAB 1: บันทึกงาน -->
+        <!-- ========================================================== -->
+        <!-- PAGE: BOOKING คิวถ่ายภาพ                                   -->
+        <!-- ========================================================== -->
+        <section id="tab-booking" class="tab-panel hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-rim-400"></span>
+                        ระบบ Booking คิวถ่ายภาพ — RIMLIGHT
+                    </h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">ปฏิทินอัปเดตสัญลักษณ์คิวทันที • Auto-Save ร่างฟอร์ม & ซิงค์ขึ้น Google Sheets</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                    <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> มีคิวรอชำระ</span>
+                    <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> สำเร็จแล้ว</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Calendar Card -->
+                <div class="lg:col-span-5 bg-studio-900 border border-studio-700/80 rounded-2xl p-4 sm:p-5 space-y-4 h-fit">
+                    <div class="flex items-center justify-between">
+                        <button onclick="changeCalMonth(-1)" class="p-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-zinc-300">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <h3 id="calMonthTitle" class="font-bold text-sm sm:text-base text-rim-400">มกราคม 2027</h3>
+                        <button onclick="changeCalMonth(1)" class="p-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-zinc-300">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-zinc-400 font-medium">
+                        <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+                    </div>
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+                    <div id="selectedDateBookings" class="border-t border-studio-800 pt-3 space-y-2">
+                        <p class="text-xs text-zinc-400">แตะวันที่บนปฏิทินเพื่อดูคิวของวันนั้น</p>
+                    </div>
+                </div>
+
+                <!-- Booking Form Card -->
+                <div class="lg:col-span-7 bg-studio-900 border border-studio-700/80 rim-border-top rounded-2xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="bookingFormTitle" class="font-bold text-base sm:text-lg text-white">จองคิวถ่ายภาพใหม่</h3>
+                        <div class="flex items-center gap-2">
+                            <span id="bkDraftBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-rim-500/15 text-rim-400">เซฟร่างอัตโนมัติ</span>
+                            <button type="button" onclick="resetBookingForm()" class="text-xs px-3 py-1 rounded-lg bg-studio-850 border border-studio-700 text-zinc-300 hover:text-white">
+                                ล้างฟอร์ม
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="bookingForm" onsubmit="handleBookingSubmit(event)" class="space-y-4">
+                        <input type="hidden" id="bookingEditId" value="">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">จองคิวงานอะไร <span class="text-rose-400">*</span></label>
+                                <select id="bkJobType" required onchange="saveBkDraft()" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                                    <option value="งานแต่ง">งานแต่ง</option>
+                                    <option value="งานบวช">งานบวช</option>
+                                    <option value="งานอีเว้นท์">งานอีเว้นท์</option>
+                                    <option value="งานรับปริญญานอกรอบ">งานรับปริญญานอกรอบ</option>
+                                    <option value="งานรับปริญญาวันจริง">งานรับปริญญาวันจริง</option>
+                                    <option value="พอร์ตเทรต">พอร์ตเทรต</option>
+                                    <option value="ปัจฉิม">ปัจฉิม</option>
+                                    <option value="อื่นๆ">อื่นๆ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">วันที่ถ่ายงาน <span class="text-rose-400">*</span></label>
+                                <input type="date" id="bkDate" required value="2027-01-20" onchange="saveBkDraft()" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">ช่วงเวลา <span class="text-rose-400">*</span></label>
+                                <select id="bkSlot" onchange="toggleCustomTime(); saveBkDraft();" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                                    <option value="ครึ่งวันเช้า-เที่ยง (งานแต่ง)">ครึ่งวันเช้า-เที่ยง (งานแต่ง)</option>
+                                    <option value="ครึ่งวันบ่าย-ฉลองเย็น (งานแต่ง)">ครึ่งวันบ่าย-ฉลองเย็น (งานแต่ง)</option>
+                                    <option value="ครึ่งวันเช้า 3ชม.ครึ่ง (รับปริญญา)">ครึ่งวันเช้า 3ชม.ครึ่ง (รับปริญญา)</option>
+                                    <option value="ครึ่งวันบ่าย 3ชม.ครึ่ง (รับปริญญา)">ครึ่งวันบ่าย 3ชม.ครึ่ง (รับปริญญา)</option>
+                                    <option value="ระบุเวลา">ระบุเวลา</option>
+                                </select>
+                            </div>
+                            <div id="customTimeWrap" class="hidden">
+                                <label class="block text-xs text-zinc-400 mb-1.5">ระบุเวลาเอง</label>
+                                <input type="text" id="bkCustomTime" oninput="saveBkDraft()" placeholder="เช่น 08:00 - 12:30 น." class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">ชื่อลูกค้า / รายละเอียดงาน</label>
+                                <input type="text" id="bkClient" oninput="saveBkDraft()" placeholder="เช่น คุณเอ-คุณบี / น้องมิน" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">ราคาเต็ม (บาท) <span class="text-rose-400">*</span></label>
+                                <input type="number" id="bkTotal" required min="0" step="any" oninput="calcBalance(); saveBkDraft();" placeholder="0" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-rim-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">มัดจำ (บาท) <span class="text-rose-400">*</span></label>
+                                <input type="number" id="bkDeposit" required min="0" step="any" oninput="calcBalance(); saveBkDraft();" placeholder="0" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-emerald-400 font-semibold focus:outline-none focus:border-rim-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">ยอดคงเหลือ (อัตโนมัติ)</label>
+                                <div id="bkBalanceDisplay" class="w-full bg-studio-950 border border-rim-500/40 rounded-xl px-3.5 py-2.5 text-sm text-rim-400 font-bold">฿0</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">สถานที่ <span class="text-rose-400">*</span></label>
+                                <input type="text" id="bkLocation" required oninput="saveBkDraft()" placeholder="เช่น มมส. / โรงแรม..." class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1.5">กำหนดวันส่งงาน <span class="text-rose-400">*</span></label>
+                                <input type="date" id="bkDeliveryDate" required value="2027-02-05" onchange="saveBkDraft()" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                            </div>
+                        </div>
+
+                        <!-- Slip Deposit -->
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">แนบสลิปมัดจำ</label>
+                            <div class="flex items-center gap-3">
+                                <label class="flex-1 cursor-pointer bg-studio-850 border border-dashed border-studio-700 hover:border-rim-500 rounded-xl px-4 py-3 text-center transition">
+                                    <span id="bkSlipStatus" class="text-xs text-zinc-400">คลิกเพื่อเลือกรูปสลิปมัดจำ</span>
+                                    <input type="file" id="bkSlip" accept="image/*" class="hidden" onchange="handleBkSlipUpload(event)">
+                                </label>
+                                <div id="bkSlipWrap" class="hidden relative w-14 h-14 rounded-xl overflow-hidden border border-rim-400/50 shrink-0">
+                                    <img id="bkSlipPreview" src="" alt="slip" class="w-full h-full object-cover">
+                                    <button type="button" onclick="removeBkSlip()" class="absolute top-0 right-0 bg-black/75 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-bl-lg">✕</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="bkSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-rim-500 to-amber-600 text-studio-950 font-bold text-sm hover:from-rim-400 hover:to-amber-500 transition">
+                            บันทึกคิว (รอชำระยอดคงเหลือ)
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Pending Queue -->
+            <div class="space-y-3">
+                <h3 class="text-base font-bold text-amber-300 flex items-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span>คิวที่จองไว้ / รอชำระเสร็จสิ้น (ยังไม่เข้าลิสต์สำเร็จ)</span>
+                    <span id="pendingCount" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">0</span>
+                </h3>
+                <div id="pendingBookingList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Completed Queue -->
+            <div class="space-y-3">
+                <h3 class="text-base font-bold text-emerald-400 flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>คิวที่สำเร็จแล้ว & ออกใบเสร็จร้าน RIMLIGHT</span>
+                    <span id="completedCount" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0</span>
+                </h3>
+                <div id="completedBookingList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- PAGE: บันทึกงาน (รายรับ / รายจ่าย)                          -->
+        <!-- ========================================================== -->
         <section id="tab-record" class="tab-panel fade-in">
             <div class="max-w-3xl mx-auto space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -153,104 +313,100 @@
                             <span class="w-2 h-6 rounded-full bg-rim-400 inline-block"></span>
                             <span id="recordHeaderText">บันทึกรายรับ / รายจ่ายใหม่</span>
                         </h2>
-                        <p class="text-xs text-zinc-400 mt-1">เก็บข้อมูลและรูปสลิปในเครื่อง (IndexedDB)</p>
+                        <p class="text-xs text-zinc-400 mt-1">Auto-Save ร่างฟอร์มอัตโนมัติ • ซิงค์ประวัติเก่าและใหม่ขึ้น Google Sheets</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="seedSampleData()" class="text-xs px-3 py-1.5 rounded-lg bg-studio-850 hover:bg-studio-800 border border-studio-700 text-rim-400 transition flex items-center gap-1.5">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                            เติมข้อมูลตัวอย่าง
+                        <button onclick="pushAllLocalToCloud()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 transition flex items-center gap-1">
+                            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                            ดันประวัติเดิมขึ้นชีต
                         </button>
-                        <button onclick="clearAllData()" class="text-xs px-3 py-1.5 rounded-lg bg-studio-850 hover:bg-studio-800 border border-studio-700 text-rose-400 transition">
-                            ล้างทั้งหมด
-                        </button>
+                        <button onclick="clearAllData()" class="text-xs px-3 py-1.5 rounded-lg bg-studio-850 hover:bg-studio-800 border border-studio-700 text-rose-400 transition">ล้างในเครื่อง</button>
                     </div>
                 </div>
 
                 <div class="bg-studio-900 border border-studio-700/80 rim-border-top rounded-2xl p-5 sm:p-7 shadow-2xl">
                     <form id="txForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
                         <input type="hidden" id="editId" value="">
-
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] text-zinc-400">กรอกข้อมูล</span>
+                            <span id="txDraftBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-rim-500/15 text-rim-400">เซฟร่างอัตโนมัติ</span>
+                        </div>
                         <div class="grid grid-cols-2 gap-2 p-1.5 bg-studio-950 rounded-2xl border border-studio-800">
-                            <button type="button" id="btnTypeIncome" onclick="setFormType('income')" class="py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
-                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-                                รายรับ (งานถ่ายภาพ)
+                            <button type="button" id="btnTypeIncome" onclick="setFormType('income'); saveTxDraft();" class="py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i> รายรับ (งานถ่ายภาพ)
                             </button>
-                            <button type="button" id="btnTypeExpense" onclick="setFormType('expense')" class="py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
-                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-                                รายจ่าย (ซื้อของ/เดินทาง)
+                            <button type="button" id="btnTypeExpense" onclick="setFormType('expense'); saveTxDraft();" class="py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> รายจ่าย (ซื้อของ/เดินทาง)
                             </button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-1.5">วันที่ทำรายการ <span class="text-rose-400">*</span></label>
-                                <input type="date" id="txDate" required value="2027-01-15" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rim-500/60 focus:border-rim-500">
+                                <label class="block text-xs font-medium text-zinc-400 mb-1.5">วันที่ทำรายการ *</label>
+                                <input type="date" id="txDate" required value="2027-01-15" onchange="saveTxDraft()" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-rim-500">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-1.5" id="amountLabel">จำนวนเงินที่ได้รับ (บาท) <span class="text-rose-400">*</span></label>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1.5" id="amountLabel">จำนวนเงินที่ได้รับ (บาท) *</label>
                                 <div class="relative">
                                     <span class="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 font-medium">฿</span>
-                                    <input type="number" id="txAmount" required min="1" step="any" placeholder="0.00" class="w-full bg-studio-850 border border-studio-700 text-white text-base font-semibold rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60 focus:border-rim-500">
+                                    <input type="number" id="txAmount" required min="1" step="any" oninput="saveTxDraft()" placeholder="0.00" class="w-full bg-studio-850 border border-studio-700 text-white text-base font-semibold rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-rim-500">
                                 </div>
                             </div>
                         </div>
 
-                        <!-- INCOME FIELDS -->
                         <div id="incomeFields" class="space-y-4">
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-2">ประเภทงานถ่ายภาพ <span class="text-rose-400">*</span></label>
+                                <label class="block text-xs font-medium text-zinc-400 mb-2">ประเภทงานถ่ายภาพ *</label>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="รับปริญญา" checked class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🎓 รับปริญญา</div></label>
-                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="พอร์ตเทรต" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">📸 พอร์ตเทรต</div></label>
-                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="อีเว้นท์" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🎉 อีเว้นท์</div></label>
-                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="งานแต่ง" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">💍 งานแต่ง</div></label>
-                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="งานบวช" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🙏 งานบวช</div></label>
-                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="อื่นๆ" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">✨ อื่นๆ</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="รับปริญญา" checked onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🎓 รับปริญญา</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="พอร์ตเทรต" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">📸 พอร์ตเทรต</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="อีเว้นท์" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🎉 อีเว้นท์</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="งานแต่ง" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">💍 งานแต่ง</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="งานบวช" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🙏 งานบวช</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="อื่นๆ" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">✨ อื่นๆ</div></label>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-medium text-zinc-400 mb-1.5">ชื่องาน / รายละเอียด</label>
-                                    <input type="text" id="txTitleIncome" placeholder="เช่น รับปริญญา มมส. (เต็มวัน)" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
+                                    <input type="text" id="txTitleIncome" oninput="saveTxDraft()" placeholder="เช่น รับปริญญา มมส. (เต็มวัน)" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-medium text-zinc-400 mb-1.5">ชื่อลูกค้า / สถานที่</label>
-                                    <input type="text" id="txClient" placeholder="เช่น คุณมายด์ / ขอนแก่น" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
+                                    <input type="text" id="txClient" oninput="saveTxDraft()" placeholder="เช่น คุณมายด์ / ขอนแก่น" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-xs font-medium text-zinc-400 mb-1.5">สถานะการรับเงิน</label>
-                                <select id="txStatus" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
+                                <select id="txStatus" onchange="saveTxDraft()" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
                                     <option value="ชำระครบ">ชำระครบแล้ว</option>
-                                    <option value="มัดจำแล้ว">มัดจำแล้ว (รอส่วนที่เหลือ)</option>
+                                    <option value="มัดจำแล้ว">มัดจำแล้ว</option>
                                     <option value="รอชำระ">รอชำระเงิน</option>
                                 </select>
                             </div>
                         </div>
 
-                        <!-- EXPENSE FIELDS -->
                         <div id="expenseFields" class="hidden space-y-4">
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-2">หมวดหมู่รายจ่าย <span class="text-rose-400">*</span></label>
+                                <label class="block text-xs font-medium text-zinc-400 mb-2">หมวดหมู่รายจ่าย *</label>
                                 <div class="grid grid-cols-2 gap-2.5">
-                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าเดินทาง" checked class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-sky-400 peer-checked:bg-sky-500/15 peer-checked:text-sky-300 peer-checked:font-semibold transition">🚗 ค่าเดินทาง</div></label>
-                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าเติมของเข้า / อุปกรณ์" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-orange-400 peer-checked:bg-orange-500/15 peer-checked:text-orange-300 peer-checked:font-semibold transition">🔋 ค่าเติมของเข้า / อุปกรณ์</div></label>
-                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าอาหาร/ที่พักหน้างาน" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-pink-400 peer-checked:bg-pink-500/15 peer-checked:text-pink-300 peer-checked:font-semibold transition">🍱 ค่าอาหาร/ที่พักหน้างาน</div></label>
-                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="อื่นๆ" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-zinc-400 peer-checked:bg-zinc-500/15 peer-checked:text-zinc-200 peer-checked:font-semibold transition">📦 อื่นๆ</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าเดินทาง" checked onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-sky-400 peer-checked:bg-sky-500/15 peer-checked:text-sky-300 peer-checked:font-semibold transition">🚗 ค่าเดินทาง</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าเติมของเข้า / อุปกรณ์" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-orange-400 peer-checked:bg-orange-500/15 peer-checked:text-orange-300 peer-checked:font-semibold transition">🔋 ค่าเติมของเข้า / อุปกรณ์</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="ค่าอาหาร/ที่พักหน้างาน" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-pink-400 peer-checked:bg-pink-500/15 peer-checked:text-pink-300 peer-checked:font-semibold transition">🍱 ค่าอาหาร/ที่พักหน้างาน</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="expenseCategory" value="อื่นๆ" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-zinc-400 peer-checked:bg-zinc-500/15 peer-checked:text-zinc-200 peer-checked:font-semibold transition">📦 อื่นๆ</div></label>
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-xs font-medium text-zinc-400 mb-1.5">ซื้ออะไรไป / จ่ายค่าอะไรไป</label>
-                                <input type="text" id="txTitleExpense" placeholder="เช่น ค่าน้ำมันไปกลับ, ซื้อ SD Card" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rim-500/60">
+                                <input type="text" id="txTitleExpense" oninput="saveTxDraft()" placeholder="เช่น ค่าน้ำมันไปกลับ, ซื้อ SD Card" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
                             </div>
                         </div>
 
-                        <!-- Slip Upload -->
                         <div>
-                            <label class="block text-xs font-medium text-zinc-400 mb-1.5">แนบสลิปโอนเงิน / ใบเสร็จ (ไม่บังคับ)</label>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1.5">แนบสลิปโอนเงิน / ใบเสร็จ</label>
                             <div class="flex items-center gap-3">
                                 <label class="flex-1 cursor-pointer bg-studio-850 border border-dashed border-studio-700 hover:border-rim-500 rounded-xl px-4 py-3 text-center transition">
-                                    <span id="slipStatus" class="text-xs text-zinc-400">คลิกเพื่อเลือกรูปสลิป (ย่อขนาดอัตโนมัติ)</span>
+                                    <span id="slipStatus" class="text-xs text-zinc-400">คลิกเพื่อเลือกรูปสลิป</span>
                                     <input type="file" id="txSlip" accept="image/*" class="hidden" onchange="handleSlipUpload(event)">
                                 </label>
                                 <div id="slipPreviewWrap" class="hidden relative w-14 h-14 rounded-xl overflow-hidden border border-rim-400/50 shrink-0">
@@ -261,176 +417,399 @@
                         </div>
 
                         <div class="flex gap-2 pt-2">
-                            <button type="submit" id="submitBtn" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-rim-500 to-amber-600 hover:from-rim-400 hover:to-amber-500 text-studio-950 font-bold text-sm transition shadow-lg shadow-rim-500/20">
-                                บันทึกรายการ
-                            </button>
-                            <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden px-4 py-3.5 rounded-xl border border-studio-700 text-zinc-300 hover:bg-studio-800 text-sm transition">
-                                ยกเลิก
-                            </button>
+                            <button type="submit" id="submitBtn" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-rim-500 to-amber-600 text-studio-950 font-bold text-sm transition">บันทึกรายการ</button>
+                            <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden px-4 py-3.5 rounded-xl border border-studio-700 text-zinc-300 text-sm">ยกเลิก</button>
                         </div>
                     </form>
                 </div>
             </div>
         </section>
 
-        <!-- TAB 2: ประวัติ & สลิป -->
+        <!-- PAGE: ประวัติ & สลิป -->
         <section id="tab-history" class="tab-panel hidden fade-in space-y-4">
-            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="ค้นหาชื่องาน, ลูกค้า, รายการ..." class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-rim-500">
-                    <select id="filterMonth" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-rim-500">
-                        <option value="all">ทุกเดือน (2027)</option>
-                    </select>
-                    <select id="filterType" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-rim-500">
-                        <option value="all">ทั้งรายรับและรายจ่าย</option>
-                        <option value="income">เฉพาะรายรับ</option>
-                        <option value="expense">เฉพาะรายจ่าย</option>
-                    </select>
-                </div>
+            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="ค้นหาชื่องาน, ลูกค้า..." class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white">
+                <select id="filterMonth" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white"><option value="all">ทุกเดือน (2027)</option></select>
+                <select id="filterType" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white">
+                    <option value="all">ทั้งรายรับและรายจ่าย</option>
+                    <option value="income">เฉพาะรายรับ</option>
+                    <option value="expense">เฉพาะรายจ่าย</option>
+                </select>
             </div>
             <div id="historyList" class="space-y-2.5"></div>
         </section>
 
-        <!-- TAB 3: สรุปสิ้นเดือน -->
+        <!-- PAGE: สรุปสิ้นเดือน -->
         <section id="tab-monthly" class="tab-panel hidden fade-in space-y-4">
             <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="font-bold text-base text-white">สรุปยอดสิ้นเดือน</h2>
-                <select id="monthlySelect" onchange="renderMonthly()" class="bg-studio-850 border border-rim-500/50 rounded-xl px-3.5 py-2 text-sm text-rim-400 font-medium focus:outline-none"></select>
+                <select id="monthlySelect" onchange="renderMonthly()" class="bg-studio-850 border border-rim-500/50 rounded-xl px-3.5 py-2 text-sm text-rim-400 font-medium"></select>
             </div>
             <div id="monthlySummaryBox" class="bg-studio-900 border border-studio-700/80 rounded-2xl p-5"></div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
-                    <h3 class="text-xs font-medium text-zinc-400 mb-3">เปรียบเทียบรายรับ vs รายจ่าย</h3>
-                    <div class="h-60"><canvas id="monthlyBarChart"></canvas></div>
-                </div>
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
-                    <h3 class="text-xs font-medium text-zinc-400 mb-3">สัดส่วนรายรับตามประเภทงาน</h3>
-                    <div class="h-60"><canvas id="monthlyPieChart"></canvas></div>
-                </div>
+                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4"><div class="h-60"><canvas id="monthlyBarChart"></canvas></div></div>
+                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4"><div class="h-60"><canvas id="monthlyPieChart"></canvas></div></div>
             </div>
         </section>
 
-        <!-- TAB 4: สรุปทั้งปี 2027 -->
+        <!-- PAGE: สรุปทั้งปี 2027 -->
         <section id="tab-annual" class="tab-panel hidden fade-in space-y-4">
             <div id="annualSummaryBox" class="bg-studio-900 border border-rim-500/40 rounded-2xl p-5 rim-glow"></div>
-            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
-                <h3 class="text-xs font-medium text-zinc-400 mb-3">แนวโน้มรายรับ - รายจ่าย - กำไรสุทธิ (ม.ค. - ธ.ค. 2027)</h3>
-                <div class="h-72"><canvas id="annualLineChart"></canvas></div>
-            </div>
+            <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4"><div class="h-72"><canvas id="annualLineChart"></canvas></div></div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
-                    <h3 class="text-xs font-medium text-zinc-400 mb-3">สัดส่วนประเภทงานถ่ายทั้งปี</h3>
-                    <div class="h-60"><canvas id="annualIncomePie"></canvas></div>
-                </div>
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4">
-                    <h3 class="text-xs font-medium text-zinc-400 mb-3">สัดส่วนรายจ่ายทั้งปี</h3>
-                    <div class="h-60"><canvas id="annualExpensePie"></canvas></div>
-                </div>
+                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4"><div class="h-60"><canvas id="annualIncomePie"></canvas></div></div>
+                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4"><div class="h-60"><canvas id="annualExpensePie"></canvas></div></div>
             </div>
         </section>
     </main>
 
     <!-- Slip Modal -->
-    <div id="slipModal" onclick="closeSlipModal()" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <div id="slipModal" onclick="closeSlipModal()" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 no-print">
         <div class="relative max-w-lg w-full" onclick="event.stopPropagation()">
             <button onclick="closeSlipModal()" class="absolute -top-10 right-0 text-white text-sm px-3 py-1 bg-zinc-800 rounded-lg">ปิด ✕</button>
             <img id="slipModalImg" src="" alt="Slip" class="w-full max-h-[80vh] object-contain rounded-xl border border-studio-700 bg-black">
         </div>
     </div>
 
+    <!-- Receipt Modal -->
+    <div id="receiptModal" onclick="closeReceiptModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+        <div id="receiptCard" class="bg-studio-900 text-zinc-100 border border-rim-500/50 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between border-b border-studio-700 pb-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-widest text-rim-400 font-semibold">ใบเสร็จรับเงิน / หลักฐานการชำระ</p>
+                    <h3 class="text-xl font-bold text-white">ร้าน RIMLIGHT</h3>
+                    <p class="text-[11px] text-zinc-400">ออกในนามร้าน RIMLIGHT (ไม่ใช่บริษัท)</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">ชำระเสร็จสิ้น</span>
+            </div>
+            <div id="receiptBody" class="space-y-2 text-xs sm:text-sm"></div>
+            <div class="flex gap-2 pt-2 no-print">
+                <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-rim-500 text-studio-950 font-bold text-xs">พิมพ์ / บันทึก PDF</button>
+                <button onclick="closeReceiptModal()" class="px-4 py-2.5 rounded-xl border border-studio-700 text-zinc-300 text-xs">ปิด</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // ===== GOOGLE SHEETS SYNC CONFIG =====
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycby2nBFrRiFzawDb15nChqvjZOCMlp6INhrNUEVuHUjOgNQYAghyow7vRhBZfwLSDm9eGQ/exec';
+        const GAS_TOKEN = 'RIMLIGHT2027';
+
         const DB_NAME = 'RimlightFinance2027DB';
-        const STORE_NAME = 'transactions';
+        const STORE_TX = 'transactions';
+        const STORE_BK = 'bookings';
+        const DRAFT_TX_KEY = 'rimlight_draft_tx_v1';
+        const DRAFT_BK_KEY = 'rimlight_draft_bk_v1';
         const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
         const MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 
         let db = null;
         let transactions = [];
+        let bookings = [];
         let formType = 'income';
         let currentSlip = '';
+        let bkSlip = '';
+        let calYear = 2027;
+        let calMonth = 0;
+        let selectedCalDate = '';
         let charts = {};
+
+        function setSyncStatus(state, text) {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncText');
+            if (!dot || !label) return;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                state === 'ok' ? 'bg-emerald-400' :
+                state === 'loading' ? 'bg-amber-400 animate-pulse' : 'bg-rose-400'
+            );
+            label.textContent = text;
+        }
+
+        function toBool(v) {
+            return v === true || String(v).toUpperCase() === 'TRUE' || v === 1 || v === '1';
+        }
+
+        function normalizeDate(v) {
+            if (!v) return '';
+            const s = String(v);
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            const d = new Date(s);
+            if (!isNaN(d)) return d.toISOString().slice(0, 10);
+            return s;
+        }
+
+        async function cloudPost(payload) {
+            try {
+                setSyncStatus('loading', 'กำลังซิงค์...');
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ token: GAS_TOKEN, ...payload })
+                });
+                const json = await res.json();
+                if (json && json.ok) {
+                    setSyncStatus('ok', 'ซิงค์แล้ว');
+                    return json;
+                }
+                setSyncStatus('err', 'ซิงค์ไม่สำเร็จ');
+                return null;
+            } catch (e) {
+                setSyncStatus('err', 'ออฟไลน์');
+                return null;
+            }
+        }
+
+        // ===== TWO-WAY MERGE SYNC (ไม่ล้างประวัติเดิมในเครื่อง!) =====
+        async function syncTwoWay(showAlert = false) {
+            try {
+                setSyncStatus('loading', 'กำลังซิงค์ 2 ทาง...');
+                const res = await fetch(`${GAS_URL}?token=${encodeURIComponent(GAS_TOKEN)}`);
+                const json = await res.json();
+                if (!json || !json.ok) {
+                    setSyncStatus('err', 'Token ไม่ตรง');
+                    if (showAlert) alert('ดึงข้อมูลไม่สำเร็จ กรุณาเช็ก Token หรือการ Deploy ของ Apps Script');
+                    return;
+                }
+
+                const cloudTx = (json.transactions || []).filter(x => x && x.id).map(t => ({
+                    ...t,
+                    id: String(t.id),
+                    date: normalizeDate(t.date),
+                    amount: Number(t.amount || 0),
+                    slip: t.slipUrl || t.slip || ''
+                }));
+                const cloudBk = (json.bookings || []).filter(x => x && x.id).map(b => ({
+                    ...b,
+                    id: String(b.id),
+                    date: normalizeDate(b.date),
+                    deliveryDate: normalizeDate(b.deliveryDate),
+                    completedAt: normalizeDate(b.completedAt),
+                    total: Number(b.total || 0),
+                    deposit: Number(b.deposit || 0),
+                    balance: Number(b.balance || 0),
+                    completed: toBool(b.completed),
+                    addedToIncome: toBool(b.addedToIncome),
+                    slip: b.slipUrl || b.slip || ''
+                }));
+
+                const cloudTxIds = new Set(cloudTx.map(x => x.id));
+                const cloudBkIds = new Set(cloudBk.map(x => x.id));
+
+                // 1) ดึงข้อมูลจากชีตที่ยังไม่มีในเครื่อง (หรืออัปเดตให้ตรงกัน)
+                for (const t of cloudTx) await putStore(STORE_TX, t);
+                for (const b of cloudBk) await putStore(STORE_BK, b);
+
+                // 2) ดันประวัติเดิมที่มีในเครื่อง แต่ยังไม่มีในชีต -> ขึ้นชีตอัตโนมัติ
+                let pushed = 0;
+                const localTx = await getAllStore(STORE_TX);
+                for (const t of localTx) {
+                    if (!cloudTxIds.has(String(t.id))) {
+                        const r = await cloudPost({ action: 'upsert', target: 'transactions', item: t });
+                        if (r && r.slipUrl) { t.slipUrl = r.slipUrl; t.slip = r.slipUrl; await putStore(STORE_TX, t); }
+                        pushed++;
+                    }
+                }
+                const localBk = await getAllStore(STORE_BK);
+                for (const b of localBk) {
+                    if (!cloudBkIds.has(String(b.id))) {
+                        const r = await cloudPost({ action: 'upsert', target: 'bookings', item: b });
+                        if (r && r.slipUrl) { b.slipUrl = r.slipUrl; b.slip = r.slipUrl; await putStore(STORE_BK, b); }
+                        pushed++;
+                    }
+                }
+
+                transactions = await getAllStore(STORE_TX);
+                bookings = await getAllStore(STORE_BK);
+                updateBadges();
+                renderHistory();
+                renderBookingPage();
+                setSyncStatus('ok', 'ซิงค์แล้ว');
+                if (showAlert) alert(`ซิงค์ 2 ทางสำเร็จ!\nบัญชี ${transactions.length} รายการ • คิว ${bookings.length} คิว\n${pushed > 0 ? `(อัปโหลดประวัติเดิมขึ้นชีตเพิ่ม ${pushed} รายการ)` : '(ข้อมูลตรงกันทั้งหมดแล้ว)'}`);
+            } catch (e) {
+                setSyncStatus('err', 'ออฟไลน์');
+                if (showAlert) alert('เชื่อมต่อ Google Sheets ไม่ได้ (แสดงข้อมูลจากในเครื่องแทน)');
+            }
+        }
+
+        async function pushAllLocalToCloud() {
+            const localTx = await getAllStore(STORE_TX);
+            const localBk = await getAllStore(STORE_BK);
+            if (!localTx.length && !localBk.length) return alert('ยังไม่มีประวัติเดิมในเครื่องครับ');
+            if (!confirm(`ต้องการดันประวัติทั้งหมดในเครื่อง (บัญชี ${localTx.length} • คิว ${localBk.length}) ขึ้น Google Sheets ใช่ไหม?`)) return;
+            setSyncStatus('loading', 'กำลังอัปโหลดทั้งหมด...');
+            let count = 0;
+            for (const t of localTx) {
+                const r = await cloudPost({ action: 'upsert', target: 'transactions', item: t });
+                if (r) { if (r.slipUrl) { t.slipUrl = r.slipUrl; t.slip = r.slipUrl; await putStore(STORE_TX, t); } count++; }
+            }
+            for (const b of localBk) {
+                const r = await cloudPost({ action: 'upsert', target: 'bookings', item: b });
+                if (r) { if (r.slipUrl) { b.slipUrl = r.slipUrl; b.slip = r.slipUrl; await putStore(STORE_BK, b); } count++; }
+            }
+            transactions = await getAllStore(STORE_TX);
+            bookings = await getAllStore(STORE_BK);
+            setSyncStatus('ok', 'ซิงค์แล้ว');
+            alert(`ดันประวัติเดิมขึ้น Google Sheets สำเร็จ ${count} รายการ!`);
+        }
+
+        // ===== AUTO-SAVE DRAFTS =====
+        function saveTxDraft() {
+            if (document.getElementById('editId').value) return;
+            const draft = {
+                type: formType,
+                date: document.getElementById('txDate').value,
+                amount: document.getElementById('txAmount').value,
+                jobCategory: (document.querySelector('input[name="jobCategory"]:checked') || {}).value || 'รับปริญญา',
+                expenseCategory: (document.querySelector('input[name="expenseCategory"]:checked') || {}).value || 'ค่าเดินทาง',
+                titleIncome: document.getElementById('txTitleIncome').value,
+                titleExpense: document.getElementById('txTitleExpense').value,
+                client: document.getElementById('txClient').value,
+                status: document.getElementById('txStatus').value
+            };
+            localStorage.setItem(DRAFT_TX_KEY, JSON.stringify(draft));
+            document.getElementById('txDraftBadge').classList.remove('hidden');
+        }
+
+        function loadTxDraft() {
+            try {
+                const d = JSON.parse(localStorage.getItem(DRAFT_TX_KEY) || 'null');
+                if (!d) return;
+                if (d.type) setFormType(d.type);
+                if (d.date) document.getElementById('txDate').value = d.date;
+                if (d.amount) document.getElementById('txAmount').value = d.amount;
+                if (d.jobCategory) { const r = document.querySelector(`input[name="jobCategory"][value="${d.jobCategory}"]`); if (r) r.checked = true; }
+                if (d.expenseCategory) { const r = document.querySelector(`input[name="expenseCategory"][value="${d.expenseCategory}"]`); if (r) r.checked = true; }
+                if (d.titleIncome) document.getElementById('txTitleIncome').value = d.titleIncome;
+                if (d.titleExpense) document.getElementById('txTitleExpense').value = d.titleExpense;
+                if (d.client) document.getElementById('txClient').value = d.client;
+                if (d.status) document.getElementById('txStatus').value = d.status;
+                if (d.amount || d.titleIncome || d.titleExpense || d.client) document.getElementById('txDraftBadge').classList.remove('hidden');
+            } catch {}
+        }
+
+        function clearTxDraft() {
+            localStorage.removeItem(DRAFT_TX_KEY);
+            document.getElementById('txDraftBadge').classList.add('hidden');
+        }
+
+        function saveBkDraft() {
+            if (document.getElementById('bookingEditId').value) return;
+            const draft = {
+                jobType: document.getElementById('bkJobType').value,
+                date: document.getElementById('bkDate').value,
+                slot: document.getElementById('bkSlot').value,
+                customTime: document.getElementById('bkCustomTime').value,
+                client: document.getElementById('bkClient').value,
+                total: document.getElementById('bkTotal').value,
+                deposit: document.getElementById('bkDeposit').value,
+                location: document.getElementById('bkLocation').value,
+                deliveryDate: document.getElementById('bkDeliveryDate').value
+            };
+            localStorage.setItem(DRAFT_BK_KEY, JSON.stringify(draft));
+            document.getElementById('bkDraftBadge').classList.remove('hidden');
+        }
+
+        function loadBkDraft() {
+            try {
+                const d = JSON.parse(localStorage.getItem(DRAFT_BK_KEY) || 'null');
+                if (!d) return;
+                if (d.jobType) document.getElementById('bkJobType').value = d.jobType;
+                if (d.date) document.getElementById('bkDate').value = d.date;
+                if (d.slot) { document.getElementById('bkSlot').value = d.slot; toggleCustomTime(); }
+                if (d.customTime) document.getElementById('bkCustomTime').value = d.customTime;
+                if (d.client) document.getElementById('bkClient').value = d.client;
+                if (d.total) document.getElementById('bkTotal').value = d.total;
+                if (d.deposit) document.getElementById('bkDeposit').value = d.deposit;
+                if (d.location) document.getElementById('bkLocation').value = d.location;
+                if (d.deliveryDate) document.getElementById('bkDeliveryDate').value = d.deliveryDate;
+                calcBalance();
+                if (d.client || d.total || d.location) document.getElementById('bkDraftBadge').classList.remove('hidden');
+            } catch {}
+        }
+
+        function clearBkDraft() {
+            localStorage.removeItem(DRAFT_BK_KEY);
+            document.getElementById('bkDraftBadge').classList.add('hidden');
+        }
 
         function openDB() {
             return new Promise((resolve, reject) => {
-                const req = indexedDB.open(DB_NAME, 1);
+                const req = indexedDB.open(DB_NAME, 2);
                 req.onupgradeneeded = (e) => {
                     const d = e.target.result;
-                    if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    if (!d.objectStoreNames.contains(STORE_TX)) d.createObjectStore(STORE_TX, { keyPath: 'id' });
+                    if (!d.objectStoreNames.contains(STORE_BK)) d.createObjectStore(STORE_BK, { keyPath: 'id' });
                 };
                 req.onsuccess = (e) => resolve(e.target.result);
                 req.onerror = (e) => reject(e.target.error);
             });
         }
-        async function loadAll() {
+        async function getAllStore(store) {
             return new Promise((res) => {
                 if (!db) return res([]);
-                const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+                const r = db.transaction(store, 'readonly').objectStore(store).getAll();
                 r.onsuccess = () => res(r.result || []);
                 r.onerror = () => res([]);
             });
         }
-        async function putItem(item) {
+        async function putStore(store, item) {
             return new Promise((res, rej) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                tx.objectStore(STORE_NAME).put(item);
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).put(item);
                 tx.oncomplete = res; tx.onerror = rej;
             });
         }
-        async function deleteItem(id) {
+        async function delStore(store, id) {
             return new Promise((res, rej) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                tx.objectStore(STORE_NAME).delete(id);
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).delete(id);
                 tx.oncomplete = res; tx.onerror = rej;
             });
         }
-        async function clearAllDB() {
+        async function clearStore(store) {
             return new Promise((res, rej) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                tx.objectStore(STORE_NAME).clear();
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).clear();
                 tx.oncomplete = res; tx.onerror = rej;
             });
         }
 
         function fmt(n) { return '฿' + Number(n || 0).toLocaleString('th-TH'); }
 
-        function setFormType(type) {
-            formType = type;
-            const bInc = document.getElementById('btnTypeIncome');
-            const bExp = document.getElementById('btnTypeExpense');
-            const fInc = document.getElementById('incomeFields');
-            const fExp = document.getElementById('expenseFields');
-            const lbl = document.getElementById('amountLabel');
-            if (type === 'income') {
-                bInc.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
-                bExp.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white';
-                fInc.classList.remove('hidden'); fExp.classList.add('hidden');
-                lbl.innerHTML = 'จำนวนเงินที่ได้รับ (บาท) <span class="text-rose-400">*</span>';
-            } else {
-                bExp.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-rose-500/20 text-rose-400 border border-rose-500/40';
-                bInc.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white';
-                fExp.classList.remove('hidden'); fInc.classList.add('hidden');
-                lbl.innerHTML = 'จำนวนเงินที่จ่าย (บาท) <span class="text-rose-400">*</span>';
-            }
-        }
-
         function switchTab(tab) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
             document.getElementById('tab-' + tab).classList.remove('hidden');
             document.querySelectorAll('.tab-btn').forEach(b => {
                 if (b.dataset.tab === tab) {
-                    b.className = 'tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-rim-500 text-studio-950';
+                    b.className = 'tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-rim-500 text-studio-950';
                 } else {
-                    b.className = 'tab-btn whitespace-nowrap flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-studio-850 text-zinc-300 hover:text-white border border-studio-700';
+                    b.className = 'tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-studio-850 text-zinc-300 hover:text-white border border-studio-700';
                 }
             });
+            if (tab === 'booking') renderBookingPage();
             if (tab === 'history') renderHistory();
             if (tab === 'monthly') renderMonthly();
             if (tab === 'annual') renderAnnual();
         }
 
-        function handleSlipUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+        function updateBadges() {
+            document.getElementById('navBadgeCount').textContent = transactions.length;
+            document.getElementById('bookingBadgeCount').textContent = bookings.length;
+        }
+
+        // ---------------- BOOKING LOGIC ----------------
+        function toggleCustomTime() {
+            const val = document.getElementById('bkSlot').value;
+            document.getElementById('customTimeWrap').classList.toggle('hidden', val !== 'ระบุเวลา');
+        }
+        function calcBalance() {
+            const total = Number(document.getElementById('bkTotal').value || 0);
+            const dep = Number(document.getElementById('bkDeposit').value || 0);
+            const bal = Math.max(0, total - dep);
+            document.getElementById('bkBalanceDisplay').textContent = fmt(bal);
+            return bal;
+        }
+        function compressImage(file, cb) {
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
@@ -440,50 +819,333 @@
                     if (w > 900) { h = (900 / w) * h; w = 900; }
                     canvas.width = w; canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    currentSlip = canvas.toDataURL('image/jpeg', 0.72);
-                    document.getElementById('slipPreview').src = currentSlip;
-                    document.getElementById('slipPreviewWrap').classList.remove('hidden');
-                    document.getElementById('slipStatus').textContent = 'แนบสลิปเรียบร้อยแล้ว';
+                    cb(canvas.toDataURL('image/jpeg', 0.72));
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
-        function removeSlip() {
-            currentSlip = '';
-            document.getElementById('txSlip').value = '';
-            document.getElementById('slipPreviewWrap').classList.add('hidden');
-            document.getElementById('slipStatus').textContent = 'คลิกเพื่อเลือกรูปสลิป (ย่อขนาดอัตโนมัติ)';
+        function handleBkSlipUpload(event) {
+            const f = event.target.files[0]; if (!f) return;
+            compressImage(f, (b64) => {
+                bkSlip = b64;
+                document.getElementById('bkSlipPreview').src = b64;
+                document.getElementById('bkSlipWrap').classList.remove('hidden');
+                document.getElementById('bkSlipStatus').textContent = 'แนบสลิปมัดจำแล้ว';
+            });
         }
+        function removeBkSlip() {
+            bkSlip = '';
+            document.getElementById('bkSlip').value = '';
+            document.getElementById('bkSlipWrap').classList.add('hidden');
+            document.getElementById('bkSlipStatus').textContent = 'คลิกเพื่อเลือกรูปสลิปมัดจำ';
+        }
+        async function handleBookingSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('bookingEditId').value;
+            const existing = editId ? bookings.find(b => b.id === editId) : null;
+            const slot = document.getElementById('bkSlot').value;
+            const customTime = document.getElementById('bkCustomTime').value.trim();
+            const total = Number(document.getElementById('bkTotal').value || 0);
+            const deposit = Number(document.getElementById('bkDeposit').value || 0);
+            const balance = Math.max(0, total - deposit);
 
+            const item = {
+                id: editId || 'bk_' + Date.now(),
+                jobType: document.getElementById('bkJobType').value,
+                date: document.getElementById('bkDate').value,
+                slot: slot === 'ระบุเวลา' && customTime ? `ระบุเวลา (${customTime})` : slot,
+                client: document.getElementById('bkClient').value.trim(),
+                total, deposit, balance,
+                location: document.getElementById('bkLocation').value.trim(),
+                deliveryDate: document.getElementById('bkDeliveryDate').value,
+                slip: bkSlip,
+                slipUrl: (bkSlip && bkSlip.startsWith('http')) ? bkSlip : (existing ? (existing.slipUrl || '') : ''),
+                completed: existing ? !!existing.completed : false,
+                completedAt: existing ? existing.completedAt : '',
+                receiptNo: existing ? existing.receiptNo : '',
+                addedToIncome: existing ? !!existing.addedToIncome : false
+            };
+
+            await putStore(STORE_BK, item);
+            bookings = await getAllStore(STORE_BK);
+            updateBadges(); resetBookingForm(); renderBookingPage();
+            const res = await cloudPost({ action: 'upsert', target: 'bookings', item });
+            if (res && res.slipUrl) {
+                item.slipUrl = res.slipUrl; item.slip = res.slipUrl;
+                await putStore(STORE_BK, item);
+                bookings = await getAllStore(STORE_BK);
+            }
+            alert(editId ? 'อัปเดตคิวเรียบร้อยแล้ว' : 'บันทึกคิวเรียบร้อยแล้ว');
+        }
+        function resetBookingForm() {
+            document.getElementById('bookingEditId').value = '';
+            document.getElementById('bookingFormTitle').textContent = 'จองคิวถ่ายภาพใหม่';
+            document.getElementById('bkSubmitBtn').textContent = 'บันทึกคิว (รอชำระยอดคงเหลือ)';
+            document.getElementById('bkClient').value = '';
+            document.getElementById('bkTotal').value = '';
+            document.getElementById('bkDeposit').value = '';
+            document.getElementById('bkLocation').value = '';
+            document.getElementById('bkCustomTime').value = '';
+            document.getElementById('customTimeWrap').classList.add('hidden');
+            calcBalance(); removeBkSlip(); clearBkDraft();
+        }
+        function editBooking(id) {
+            const b = bookings.find(x => x.id === id); if (!b) return;
+            document.getElementById('bookingEditId').value = b.id;
+            document.getElementById('bookingFormTitle').textContent = 'แก้ไขคิวถ่ายภาพ';
+            document.getElementById('bkSubmitBtn').textContent = 'บันทึกการแก้ไขคิว';
+            document.getElementById('bkJobType').value = b.jobType;
+            document.getElementById('bkDate').value = b.date;
+            if (b.slot.startsWith('ระบุเวลา (')) {
+                document.getElementById('bkSlot').value = 'ระบุเวลา';
+                document.getElementById('customTimeWrap').classList.remove('hidden');
+                document.getElementById('bkCustomTime').value = b.slot.replace(/^ระบุเวลา \(|\)$/g, '');
+            } else {
+                document.getElementById('bkSlot').value = b.slot;
+                document.getElementById('customTimeWrap').classList.add('hidden');
+            }
+            document.getElementById('bkClient').value = b.client || '';
+            document.getElementById('bkTotal').value = b.total;
+            document.getElementById('bkDeposit').value = b.deposit;
+            document.getElementById('bkLocation').value = b.location;
+            document.getElementById('bkDeliveryDate').value = b.deliveryDate;
+            calcBalance();
+            bkSlip = b.slip || b.slipUrl || '';
+            if (bkSlip) {
+                document.getElementById('bkSlipPreview').src = bkSlip;
+                document.getElementById('bkSlipWrap').classList.remove('hidden');
+                document.getElementById('bkSlipStatus').textContent = 'มีสลิปมัดจำแนบอยู่';
+            } else removeBkSlip();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        async function markBookingCompleted(id) {
+            const b = bookings.find(x => x.id === id); if (!b) return;
+            if (!confirm('ยืนยันว่าชำระเสร็จสิ้นและงานสำเร็จแล้ว? ระบบจะย้ายเข้าลิสต์สำเร็จและออกใบเสร็จในนามร้าน RIMLIGHT')) return;
+            b.completed = true; b.balance = 0;
+            b.completedAt = new Date().toISOString().slice(0, 10);
+            b.receiptNo = b.receiptNo || 'RL-' + String(Date.now()).slice(-6);
+            await putStore(STORE_BK, b);
+            bookings = await getAllStore(STORE_BK);
+            renderBookingPage(); openReceipt(b.id);
+            cloudPost({ action: 'upsert', target: 'bookings', item: b });
+        }
+        async function pushBookingToIncome(id) {
+            const b = bookings.find(x => x.id === id); if (!b) return;
+            if (b.addedToIncome) return alert('โอนยอดเข้าบัญชีรายรับแล้ว');
+            const tx = {
+                id: 'tx_bk_' + b.id,
+                type: 'income',
+                date: b.completedAt || b.date,
+                amount: Number(b.total || 0),
+                category: b.jobType.includes('รับปริญญา') ? 'รับปริญญา' : (['งานแต่ง','งานบวช','พอร์ตเทรต'].includes(b.jobType) ? b.jobType : 'อื่นๆ'),
+                title: `${b.jobType} (${b.slot})`,
+                client: `${b.client || '-'} @ ${b.location}`,
+                status: 'ชำระครบ',
+                slip: b.slip || b.slipUrl || '',
+                slipUrl: b.slipUrl || ''
+            };
+            await putStore(STORE_TX, tx);
+            b.addedToIncome = true;
+            await putStore(STORE_BK, b);
+            transactions = await getAllStore(STORE_TX);
+            bookings = await getAllStore(STORE_BK);
+            updateBadges(); renderBookingPage();
+            await cloudPost({ action: 'upsert', target: 'transactions', item: tx });
+            await cloudPost({ action: 'upsert', target: 'bookings', item: b });
+            alert('โอนยอดเข้าบัญชีรายรับ 2027 และซิงค์ขึ้นชีตเรียบร้อยแล้ว');
+        }
+        async function deleteBooking(id) {
+            if (!confirm('ต้องการลบคิวนี้ใช่หรือไม่?')) return;
+            await delStore(STORE_BK, id);
+            bookings = await getAllStore(STORE_BK);
+            updateBadges(); renderBookingPage();
+            cloudPost({ action: 'delete', target: 'bookings', id });
+        }
+        function changeCalMonth(delta) {
+            calMonth += delta;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            renderCalendar();
+        }
+        function renderCalendar() {
+            document.getElementById('calMonthTitle').textContent = `${MONTHS_TH[calMonth]} ${calYear}`;
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const grid = document.getElementById('calendarGrid');
+            let html = '';
+            for (let i = 0; i < firstDay; i++) html += `<div class="h-11"></div>`;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dayBks = bookings.filter(b => b.date === dateStr);
+                const hasPending = dayBks.some(b => !b.completed);
+                const hasDone = dayBks.some(b => b.completed);
+                const isSelected = selectedCalDate === dateStr;
+                const dotHtml = dayBks.length ? `<div class="flex items-center justify-center gap-0.5 mt-0.5">
+                    ${hasPending ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : ''}
+                    ${hasDone ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+                </div>` : '';
+                html += `<button type="button" onclick="selectCalDate('${dateStr}')" class="h-11 rounded-xl border text-xs flex flex-col items-center justify-center transition ${
+                    isSelected ? 'border-rim-400 bg-rim-500/20 text-white font-bold' :
+                    dayBks.length ? 'border-rim-500/40 bg-studio-850 text-white' :
+                    'border-studio-800 bg-studio-950/60 text-zinc-400 hover:border-studio-700'
+                }">${d}${dotHtml}</button>`;
+            }
+            grid.innerHTML = html;
+        }
+        function selectCalDate(dateStr) {
+            selectedCalDate = dateStr;
+            document.getElementById('bkDate').value = dateStr;
+            saveBkDraft(); renderCalendar();
+            const list = bookings.filter(b => b.date === dateStr);
+            const box = document.getElementById('selectedDateBookings');
+            if (!list.length) {
+                box.innerHTML = `<p class="text-xs text-zinc-400">วันที่ <b class="text-white">${dateStr}</b> ยังไม่มีคิว (เลือกวันนี้เพื่อจองคิวได้เลย)</p>`;
+                return;
+            }
+            box.innerHTML = `<p class="text-xs font-semibold text-rim-400">คิววันที่ ${dateStr} (${list.length} คิว)</p>` +
+                list.map(b => `<div class="p-2.5 rounded-xl bg-studio-950 border border-studio-800 text-xs flex items-center justify-between gap-2">
+                    <div>
+                        <p class="font-semibold text-white">${b.jobType} • ${b.slot}</p>
+                        <p class="text-zinc-400">${b.location} • ${b.completed ? '<span class="text-emerald-400">สำเร็จแล้ว</span>' : `<span class="text-amber-300">ค้าง ${fmt(b.balance)}</span>`}</p>
+                    </div>
+                    ${b.completed ? `<button onclick="openReceipt('${b.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">ใบเสร็จ</button>` : ''}
+                </div>`).join('');
+        }
+        function renderBookingLists() {
+            const pending = bookings.filter(b => !b.completed).sort((a,b) => (a.date||'').localeCompare(b.date||''));
+            const completed = bookings.filter(b => b.completed).sort((a,b) => (a.date||'').localeCompare(b.date||''));
+            document.getElementById('pendingCount').textContent = pending.length;
+            document.getElementById('completedCount').textContent = completed.length;
+            document.getElementById('pendingBookingList').innerHTML = pending.length ? pending.map(b => `
+                <div class="bg-studio-900 border border-amber-500/30 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300">${b.jobType}</span>
+                            <span class="text-xs text-zinc-300">ถ่าย: <b>${b.date}</b> (${b.slot})</span>
+                            <span class="text-xs text-zinc-400">ส่งงาน: ${b.deliveryDate}</span>
+                        </div>
+                        <p class="text-sm font-semibold text-white">${b.client || 'ลูกค้า'} — ${b.location}</p>
+                        <p class="text-xs text-zinc-400">ราคาเต็ม ${fmt(b.total)} • มัดจำ ${fmt(b.deposit)} • <b class="text-rose-400">ยอดคงเหลือ ${fmt(b.balance)}</b></p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        ${(b.slip || b.slipUrl) ? `<button onclick="openSlipData('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-850 border border-studio-700 text-rim-400">สลิปมัดจำ</button>` : ''}
+                        <button onclick="markBookingCompleted('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-studio-950 hover:bg-emerald-400">ชำระเสร็จสิ้น</button>
+                        <button onclick="editBooking('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-800 text-zinc-200">แก้ไข</button>
+                        <button onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-800 text-rose-400">ลบ</button>
+                    </div>
+                </div>`).join('') : `<div class="bg-studio-900 border border-studio-800 rounded-2xl p-6 text-center text-xs text-zinc-500">ไม่มีคิวรอชำระ</div>`;
+
+            document.getElementById('completedBookingList').innerHTML = completed.length ? completed.map(b => `
+                <div class="bg-studio-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400">สำเร็จแล้ว</span>
+                            <span class="text-xs text-zinc-400">เลขที่ ${b.receiptNo || '-'}</span>
+                            <span class="text-xs text-zinc-300">ถ่าย: <b>${b.date}</b> (${b.slot})</span>
+                        </div>
+                        <p class="text-sm font-semibold text-white">${b.jobType} • ${b.client || 'ลูกค้า'} — ${b.location}</p>
+                        <p class="text-xs text-zinc-400">ยอดรวมชำระครบ ${fmt(b.total)} • ส่งงาน ${b.deliveryDate}</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="openReceipt('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rim-500 text-studio-950">ดูใบเสร็จ RIMLIGHT</button>
+                        <button onclick="pushBookingToIncome('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs ${b.addedToIncome ? 'bg-studio-800 text-emerald-400 cursor-default' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">
+                            ${b.addedToIncome ? '✓ เข้าบัญชีรายรับแล้ว' : 'โอนเข้าบัญชีรายรับ'}
+                        </button>
+                        <button onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-800 text-rose-400">ลบ</button>
+                    </div>
+                </div>`).join('') : `<div class="bg-studio-900 border border-studio-800 rounded-2xl p-6 text-center text-xs text-zinc-500">ยังไม่มีคิวที่สำเร็จ</div>`;
+        }
+        function renderBookingPage() { renderCalendar(); renderBookingLists(); }
+        function openSlipData(id) {
+            const b = bookings.find(x => x.id === id); const src = b && (b.slip || b.slipUrl);
+            if (!src) return;
+            document.getElementById('slipModalImg').src = src;
+            document.getElementById('slipModal').classList.remove('hidden');
+        }
+        function openReceipt(id) {
+            const b = bookings.find(x => x.id === id); if (!b) return;
+            document.getElementById('receiptBody').innerHTML = `
+                <div class="flex justify-between"><span class="text-zinc-400">เลขที่ใบเสร็จ:</span><span class="font-semibold">${b.receiptNo || '-'}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">วันที่ปิดยอด:</span><span>${b.completedAt || '-'}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">ประเภทงาน:</span><span>${b.jobType}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">วันที่ถ่าย / ช่วงเวลา:</span><span>${b.date} (${b.slot})</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">ลูกค้า:</span><span>${b.client || '-'}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">สถานที่:</span><span>${b.location}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-400">กำหนดส่งงาน:</span><span>${b.deliveryDate}</span></div>
+                <div class="border-t border-studio-700 pt-2 mt-2 space-y-1">
+                    <div class="flex justify-between"><span class="text-zinc-400">ราคาเต็ม:</span><span>${fmt(b.total)}</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">มัดจำที่ชำระแล้ว:</span><span>${fmt(b.deposit)}</span></div>
+                    <div class="flex justify-between text-base font-bold text-emerald-400"><span>ยอดชำระสุทธิ:</span><span>${fmt(b.total)}</span></div>
+                </div>`;
+            document.getElementById('receiptModal').classList.remove('hidden');
+        }
+        function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
+
+        // ---------------- FINANCE LOGIC ----------------
+        function setFormType(type) {
+            formType = type;
+            const bInc = document.getElementById('btnTypeIncome'), bExp = document.getElementById('btnTypeExpense');
+            const fInc = document.getElementById('incomeFields'), fExp = document.getElementById('expenseFields');
+            const lbl = document.getElementById('amountLabel');
+            if (type === 'income') {
+                bInc.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+                bExp.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400';
+                fInc.classList.remove('hidden'); fExp.classList.add('hidden');
+                lbl.innerHTML = 'จำนวนเงินที่ได้รับ (บาท) *';
+            } else {
+                bExp.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-rose-500/20 text-rose-400 border border-rose-500/40';
+                bInc.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400';
+                fExp.classList.remove('hidden'); fInc.classList.add('hidden');
+                lbl.innerHTML = 'จำนวนเงินที่จ่าย (บาท) *';
+            }
+        }
+        function handleSlipUpload(event) {
+            const f = event.target.files[0]; if (!f) return;
+            compressImage(f, (b64) => {
+                currentSlip = b64;
+                document.getElementById('slipPreview').src = b64;
+                document.getElementById('slipPreviewWrap').classList.remove('hidden');
+                document.getElementById('slipStatus').textContent = 'แนบสลิปเรียบร้อยแล้ว';
+            });
+        }
+        function removeSlip() {
+            currentSlip = ''; document.getElementById('txSlip').value = '';
+            document.getElementById('slipPreviewWrap').classList.add('hidden');
+            document.getElementById('slipStatus').textContent = 'คลิกเพื่อเลือกรูปสลิป';
+        }
         async function handleFormSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('editId').value;
+            const existing = editId ? transactions.find(x => x.id === editId) : null;
             const category = formType === 'income'
                 ? document.querySelector('input[name="jobCategory"]:checked').value
                 : document.querySelector('input[name="expenseCategory"]:checked').value;
             const title = formType === 'income'
                 ? (document.getElementById('txTitleIncome').value.trim() || category)
                 : (document.getElementById('txTitleExpense').value.trim() || category);
-
             const item = {
                 id: editId || 'tx_' + Date.now(),
                 type: formType,
                 date: document.getElementById('txDate').value,
                 amount: Number(document.getElementById('txAmount').value),
-                category,
-                title,
+                category, title,
                 client: formType === 'income' ? document.getElementById('txClient').value.trim() : '',
                 status: formType === 'income' ? document.getElementById('txStatus').value : 'ชำระครบ',
-                slip: currentSlip
+                slip: currentSlip,
+                slipUrl: (currentSlip && currentSlip.startsWith('http')) ? currentSlip : (existing ? (existing.slipUrl || '') : '')
             };
-            await putItem(item);
-            transactions = await loadAll();
-            updateBadge();
-            resetForm();
-            alert(editId ? 'อัปเดตรายการเรียบร้อยแล้ว' : 'บันทึกรายการเรียบร้อยแล้ว');
+            await putStore(STORE_TX, item);
+            transactions = await getAllStore(STORE_TX);
+            updateBadges(); resetForm();
+            const res = await cloudPost({ action: 'upsert', target: 'transactions', item });
+            if (res && res.slipUrl) {
+                item.slipUrl = res.slipUrl; item.slip = res.slipUrl;
+                await putStore(STORE_TX, item);
+                transactions = await getAllStore(STORE_TX);
+            }
+            alert(editId ? 'อัปเดตเรียบร้อยแล้ว' : 'บันทึกรายการเรียบร้อยแล้ว');
         }
-
         function resetForm() {
             document.getElementById('editId').value = '';
             document.getElementById('txAmount').value = '';
@@ -493,51 +1155,40 @@
             document.getElementById('recordHeaderText').textContent = 'บันทึกรายรับ / รายจ่ายใหม่';
             document.getElementById('submitBtn').textContent = 'บันทึกรายการ';
             document.getElementById('cancelEditBtn').classList.add('hidden');
-            removeSlip();
+            removeSlip(); clearTxDraft();
         }
-
         function editTx(id) {
-            const t = transactions.find(x => x.id === id);
-            if (!t) return;
-            switchTab('record');
-            setFormType(t.type);
+            const t = transactions.find(x => x.id === id); if (!t) return;
+            switchTab('record'); setFormType(t.type);
             document.getElementById('editId').value = t.id;
             document.getElementById('txDate').value = t.date;
             document.getElementById('txAmount').value = t.amount;
             if (t.type === 'income') {
-                const r = document.querySelector(`input[name="jobCategory"][value="${t.category}"]`);
-                if (r) r.checked = true;
+                const r = document.querySelector(`input[name="jobCategory"][value="${t.category}"]`); if (r) r.checked = true;
                 document.getElementById('txTitleIncome').value = t.title || '';
                 document.getElementById('txClient').value = t.client || '';
                 document.getElementById('txStatus').value = t.status || 'ชำระครบ';
             } else {
-                const r = document.querySelector(`input[name="expenseCategory"][value="${t.category}"]`);
-                if (r) r.checked = true;
+                const r = document.querySelector(`input[name="expenseCategory"][value="${t.category}"]`); if (r) r.checked = true;
                 document.getElementById('txTitleExpense').value = t.title || '';
             }
-            currentSlip = t.slip || '';
+            currentSlip = t.slip || t.slipUrl || '';
             if (currentSlip) {
                 document.getElementById('slipPreview').src = currentSlip;
                 document.getElementById('slipPreviewWrap').classList.remove('hidden');
-                document.getElementById('slipStatus').textContent = 'มีรูปสลิปแนบอยู่';
-            } else { removeSlip(); }
+                document.getElementById('slipStatus').textContent = 'มีสลิปแนบอยู่';
+            } else removeSlip();
             document.getElementById('recordHeaderText').textContent = 'แก้ไขรายการ';
             document.getElementById('submitBtn').textContent = 'บันทึกการแก้ไข';
             document.getElementById('cancelEditBtn').classList.remove('hidden');
         }
-
         async function deleteTx(id) {
-            if (!confirm('ต้องการลบรายการนี้ใช่หรือไม่?')) return;
-            await deleteItem(id);
-            transactions = await loadAll();
-            updateBadge();
-            renderHistory();
+            if (!confirm('ลบรายการนี้?')) return;
+            await delStore(STORE_TX, id);
+            transactions = await getAllStore(STORE_TX);
+            updateBadges(); renderHistory();
+            cloudPost({ action: 'delete', target: 'transactions', id });
         }
-
-        function updateBadge() {
-            document.getElementById('navBadgeCount').textContent = transactions.length;
-        }
-
         function renderHistory() {
             const q = document.getElementById('filterSearch').value.toLowerCase();
             const m = document.getElementById('filterMonth').value;
@@ -548,157 +1199,109 @@
                 const okT = tp === 'all' || t.type === tp;
                 return okQ && okM && okT;
             }).sort((a,b) => (b.date||'').localeCompare(a.date||''));
-
             const wrap = document.getElementById('historyList');
-            if (!list.length) {
-                wrap.innerHTML = `<div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-8 text-center text-sm text-zinc-500">ยังไม่มีรายการ</div>`;
-                return;
-            }
-            wrap.innerHTML = list.map(t => {
+            wrap.innerHTML = list.length ? list.map(t => {
                 const inc = t.type === 'income';
                 return `<div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="space-y-1">
+                    <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${inc ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${t.category}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full ${inc ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${t.category}</span>
                             <span class="text-[11px] text-zinc-500">${t.date}</span>
-                            ${inc && t.status ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-studio-800 text-zinc-300 border border-studio-700">${t.status}</span>` : ''}
                         </div>
-                        <p class="text-sm font-medium text-white">${t.title} ${t.client ? `<span class="text-xs text-zinc-400">(${t.client})</span>` : ''}</p>
+                        <p class="text-sm font-medium text-white mt-1">${t.title} <span class="text-xs text-zinc-400">${t.client ? `(${t.client})` : ''}</span></p>
                     </div>
-                    <div class="flex items-center justify-between sm:justify-end gap-3">
-                        <span class="font-bold text-base ${inc ? 'text-emerald-400' : 'text-rose-400'}">${inc ? '+' : '-'}${fmt(t.amount)}</span>
-                        <div class="flex gap-1.5">
-                            ${t.slip ? `<button onclick="openSlip('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rim-500/15 text-rim-400 border border-rim-500/30">ดูสลิป</button>` : ''}
-                            <button onclick="editTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-zinc-300">แก้ไข</button>
-                            <button onclick="deleteTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-rose-400">ลบ</button>
-                        </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold ${inc ? 'text-emerald-400' : 'text-rose-400'}">${inc ? '+' : '-'}${fmt(t.amount)}</span>
+                        ${(t.slip || t.slipUrl) ? `<button onclick="openTxSlip('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rim-500/15 text-rim-400">สลิป</button>` : ''}
+                        <button onclick="editTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-zinc-300">แก้ไข</button>
+                        <button onclick="deleteTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-rose-400">ลบ</button>
                     </div>
                 </div>`;
-            }).join('');
+            }).join('') : `<div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-8 text-center text-sm text-zinc-500">ยังไม่มีรายการ</div>`;
         }
-
-        function openSlip(id) {
-            const t = transactions.find(x => x.id === id);
-            if (!t || !t.slip) return;
-            document.getElementById('slipModalImg').src = t.slip;
+        function openTxSlip(id) {
+            const t = transactions.find(x => x.id === id); const src = t && (t.slip || t.slipUrl);
+            if (!src) return;
+            document.getElementById('slipModalImg').src = src;
             document.getElementById('slipModal').classList.remove('hidden');
         }
         function closeSlipModal() { document.getElementById('slipModal').classList.add('hidden'); }
-
         function destroyChart(k) { if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
-
         function renderMonthly() {
-            const mv = document.getElementById('monthlySelect').value;
-            const mi = parseInt(mv, 10) - 1;
+            const mv = document.getElementById('monthlySelect').value, mi = parseInt(mv,10)-1;
             const items = transactions.filter(t => (t.date||'').slice(5,7) === mv);
-            const inc = items.filter(t => t.type==='income').reduce((s,t) => s + t.amount, 0);
-            const exp = items.filter(t => t.type==='expense').reduce((s,t) => s + t.amount, 0);
+            const inc = items.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+            const exp = items.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
             const prof = inc - exp;
             document.getElementById('monthlySummaryBox').innerHTML = `
-                <p class="text-base text-white mb-1">${prof > 0 ? `🎉 เดือน${MONTHS_TH[mi]} 2027 กำไรสุทธิ <b class="text-emerald-400">${fmt(prof)}</b>` : prof < 0 ? `⚠️ เดือน${MONTHS_TH[mi]} 2027 ขาดทุน <b class="text-rose-400">${fmt(Math.abs(prof))}</b>` : `เดือน${MONTHS_TH[mi]} 2027 เท่าทุน`}</p>
-                <p class="text-xs text-zinc-400">รายรับ ${fmt(inc)} • รายจ่าย ${fmt(exp)} • จำนวน ${items.length} รายการ</p>`;
+                <p class="text-base text-white">${prof>0?`🎉 เดือน${MONTHS_TH[mi]} 2027 กำไรสุทธิ <b class="text-emerald-400">${fmt(prof)}</b>`:prof<0?`⚠️ เดือน${MONTHS_TH[mi]} 2027 ขาดทุน <b class="text-rose-400">${fmt(Math.abs(prof))}</b>`:`เดือน${MONTHS_TH[mi]} 2027 เท่าทุน`}</p>
+                <p class="text-xs text-zinc-400 mt-1">รายรับ ${fmt(inc)} • รายจ่าย ${fmt(exp)}</p>`;
             destroyChart('mBar');
-            charts.mBar = new Chart(document.getElementById('monthlyBarChart'), {
-                type: 'bar',
-                data: { labels: ['รายรับ','รายจ่าย','กำไรสุทธิ'], datasets: [{ data: [inc, exp, prof], backgroundColor: ['#10b981','#f43f5e','#f59e0b'], borderRadius: 8 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#a1a1aa' } }, y: { ticks: { color: '#a1a1aa' }, grid: { color: '#27272e' } } } }
-            });
-            const byC = {};
-            items.filter(t => t.type==='income').forEach(t => byC[t.category] = (byC[t.category]||0) + t.amount);
+            charts.mBar = new Chart(document.getElementById('monthlyBarChart'), { type:'bar', data:{ labels:['รายรับ','รายจ่าย','กำไรสุทธิ'], datasets:[{ data:[inc,exp,prof], backgroundColor:['#10b981','#f43f5e','#f59e0b'], borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } } });
+            const byC = {}; items.filter(t=>t.type==='income').forEach(t=>byC[t.category]=(byC[t.category]||0)+t.amount);
             destroyChart('mPie');
-            charts.mPie = new Chart(document.getElementById('monthlyPieChart'), {
-                type: 'doughnut',
-                data: { labels: Object.keys(byC).length ? Object.keys(byC) : ['ไม่มีข้อมูล'], datasets: [{ data: Object.values(byC).length ? Object.values(byC) : [1], backgroundColor: ['#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#6b7280'], borderWidth: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { size: 11 } } } } }
-            });
+            charts.mPie = new Chart(document.getElementById('monthlyPieChart'), { type:'doughnut', data:{ labels:Object.keys(byC).length?Object.keys(byC):['ไม่มีข้อมูล'], datasets:[{ data:Object.values(byC).length?Object.values(byC):[1], backgroundColor:['#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#6b7280'], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false } });
         }
-
         function renderAnnual() {
             const mI = Array(12).fill(0), mE = Array(12).fill(0), mP = Array(12).fill(0), iC = {}, eC = {};
             transactions.forEach(t => {
-                const m = parseInt((t.date||'').slice(5,7), 10) - 1;
-                if (m < 0 || m > 11) return;
-                if (t.type === 'income') { mI[m] += t.amount; iC[t.category] = (iC[t.category]||0) + t.amount; }
-                else { mE[m] += t.amount; eC[t.category] = (eC[t.category]||0) + t.amount; }
+                const m = parseInt((t.date||'').slice(5,7),10)-1; if (m<0||m>11) return;
+                if (t.type==='income'){ mI[m]+=t.amount; iC[t.category]=(iC[t.category]||0)+t.amount; }
+                else { mE[m]+=t.amount; eC[t.category]=(eC[t.category]||0)+t.amount; }
             });
-            for (let i=0;i<12;i++) mP[i] = mI[i] - mE[i];
-            const tI = mI.reduce((a,b)=>a+b,0), tE = mE.reduce((a,b)=>a+b,0), tP = tI - tE;
-            document.getElementById('annualSummaryBox').innerHTML = `
-                <h2 class="font-bold text-base text-rim-400 mb-1">สรุปทั้งปี 2027 — RIMLIGHT STUDIO</h2>
-                <p class="text-sm text-zinc-200">รายรับรวม <b class="text-emerald-400">${fmt(tI)}</b> • รายจ่ายรวม <b class="text-rose-400">${fmt(tE)}</b> • ${tP>=0 ? `กำไรสุทธิ <b class="text-rim-400">+${fmt(tP)}</b>` : `ขาดทุน <b class="text-rose-400">${fmt(tP)}</b>`}</p>`;
+            for (let i=0;i<12;i++) mP[i]=mI[i]-mE[i];
+            const tI=mI.reduce((a,b)=>a+b,0), tE=mE.reduce((a,b)=>a+b,0), tP=tI-tE;
+            document.getElementById('annualSummaryBox').innerHTML = `<h2 class="font-bold text-base text-rim-400">สรุปทั้งปี 2027 — RIMLIGHT</h2><p class="text-sm text-zinc-200 mt-1">รายรับรวม <b class="text-emerald-400">${fmt(tI)}</b> • รายจ่ายรวม <b class="text-rose-400">${fmt(tE)}</b> • กำไรสุทธิ <b class="text-rim-400">${fmt(tP)}</b></p>`;
             destroyChart('aLine');
-            charts.aLine = new Chart(document.getElementById('annualLineChart'), {
-                type: 'line',
-                data: { labels: MONTHS_SHORT, datasets: [{ label: 'รายรับ', data: mI, borderColor: '#10b981', tension: 0.35 }, { label: 'รายจ่าย', data: mE, borderColor: '#f43f5e', tension: 0.35 }, { label: 'กำไรสุทธิ', data: mP, borderColor: '#f59e0b', tension: 0.35, borderWidth: 2.5 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#d4d4d8' } } }, scales: { x: { ticks: { color: '#a1a1aa' } }, y: { ticks: { color: '#a1a1aa' }, grid: { color: '#27272e' } } } }
-            });
+            charts.aLine = new Chart(document.getElementById('annualLineChart'), { type:'line', data:{ labels:MONTHS_SHORT, datasets:[{ label:'รายรับ', data:mI, borderColor:'#10b981', tension:0.35 },{ label:'รายจ่าย', data:mE, borderColor:'#f43f5e', tension:0.35 },{ label:'กำไรสุทธิ', data:mP, borderColor:'#f59e0b', tension:0.35 }] }, options:{ responsive:true, maintainAspectRatio:false } });
             destroyChart('aInc');
-            charts.aInc = new Chart(document.getElementById('annualIncomePie'), {
-                type: 'doughnut',
-                data: { labels: Object.keys(iC).length ? Object.keys(iC) : ['ไม่มีข้อมูล'], datasets: [{ data: Object.values(iC).length ? Object.values(iC) : [1], backgroundColor: ['#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#6b7280'], borderWidth: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { size: 11 } } } } }
-            });
+            charts.aInc = new Chart(document.getElementById('annualIncomePie'), { type:'doughnut', data:{ labels:Object.keys(iC).length?Object.keys(iC):['ไม่มีข้อมูล'], datasets:[{ data:Object.values(iC).length?Object.values(iC):[1], backgroundColor:['#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#6b7280'], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false } });
             destroyChart('aExp');
-            charts.aExp = new Chart(document.getElementById('annualExpensePie'), {
-                type: 'doughnut',
-                data: { labels: Object.keys(eC).length ? Object.keys(eC) : ['ไม่มีข้อมูล'], datasets: [{ data: Object.values(eC).length ? Object.values(eC) : [1], backgroundColor: ['#f43f5e','#fb923c','#a855f7','#6b7280'], borderWidth: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#d4d4d8', font: { size: 11 } } } } }
-            });
+            charts.aExp = new Chart(document.getElementById('annualExpensePie'), { type:'doughnut', data:{ labels:Object.keys(eC).length?Object.keys(eC):['ไม่มีข้อมูล'], datasets:[{ data:Object.values(eC).length?Object.values(eC):[1], backgroundColor:['#f43f5e','#fb923c','#a855f7','#6b7280'], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false } });
         }
-
         function exportCSV() {
             let csv = '\uFEFFวันที่,ประเภท,หมวดหมู่,รายการ,ลูกค้า,สถานะ,จำนวนเงิน\n';
             transactions.forEach(t => csv += `"${t.date}","${t.type==='income'?'รายรับ':'รายจ่าย'}","${t.category}","${(t.title||'').replace(/"/g,'""')}","${(t.client||'').replace(/"/g,'""')}","${t.status||''}",${t.amount}\n`);
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-            a.download = 'rimlight-studio-2027.csv'; a.click();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' })); a.download = 'rimlight-studio-2027.csv'; a.click();
         }
         function exportBackupJSON() {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([JSON.stringify(transactions, null, 2)], { type: 'application/json' }));
-            a.download = `rimlight-backup-2027-${new Date().toISOString().slice(0,10)}.json`; a.click();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ transactions, bookings }, null, 2)], { type:'application/json' })); a.download = `rimlight-backup-2027-${new Date().toISOString().slice(0,10)}.json`; a.click();
         }
         async function importBackupJSON(e) {
             const f = e.target.files[0]; if (!f) return;
             try {
                 const data = JSON.parse(await f.text());
-                if (!Array.isArray(data)) throw new Error();
-                for (const item of data) if (item && item.id) await putItem(item);
-                transactions = await loadAll(); updateBadge(); renderHistory();
-                alert(`กู้คืนสำเร็จ (${data.length} รายการ)`);
+                if (Array.isArray(data)) { for (const x of data) if (x && x.id) await putStore(STORE_TX, x); }
+                else {
+                    for (const x of (data.transactions||[])) if (x && x.id) await putStore(STORE_TX, x);
+                    for (const x of (data.bookings||[])) if (x && x.id) await putStore(STORE_BK, x);
+                }
+                transactions = await getAllStore(STORE_TX); bookings = await getAllStore(STORE_BK);
+                updateBadges(); renderHistory(); renderBookingPage();
+                syncTwoWay(true);
             } catch { alert('ไฟล์ไม่ถูกต้อง'); }
             e.target.value = '';
         }
-        async function seedSampleData() {
-            if (!confirm('เติมข้อมูลตัวอย่างปี 2027?')) return;
-            const demo = [
-                { id: 'd1', type: 'income', date: '2027-01-12', amount: 4500, category: 'รับปริญญา', title: 'รับปริญญา มมส. (ครึ่งวัน)', client: 'น้องมิน', status: 'ชำระครบ', slip: '' },
-                { id: 'd2', type: 'expense', date: '2027-01-12', amount: 450, category: 'ค่าเดินทาง', title: 'ค่าน้ำมันไปกลับ', client: '', status: 'ชำระครบ', slip: '' },
-                { id: 'd3', type: 'income', date: '2027-01-25', amount: 8500, category: 'งานแต่ง', title: 'งานเช้า-เที่ยง', client: 'คุณเอ-คุณบี', status: 'ชำระครบ', slip: '' }
-            ];
-            for (const x of demo) await putItem(x);
-            transactions = await loadAll(); updateBadge();
-            alert('เติมข้อมูลตัวอย่างเรียบร้อยแล้ว');
-        }
         async function clearAllData() {
-            if (!confirm('ล้างข้อมูลทั้งหมด? (กู้คืนไม่ได้)')) return;
-            await clearAllDB(); transactions = []; updateBadge(); renderHistory();
+            if (!confirm('ล้างข้อมูลในเครื่องทั้งหมด? (ไม่ลบข้อมูลใน Google Sheets กดซิงค์เพื่อดึงกลับมาได้)')) return;
+            await clearStore(STORE_TX); await clearStore(STORE_BK);
+            transactions = []; bookings = []; updateBadges(); renderHistory(); renderBookingPage();
         }
 
         (async function init() {
             const fm = document.getElementById('filterMonth'), ms = document.getElementById('monthlySelect');
-            MONTHS_TH.forEach((m, i) => {
-                const v = String(i+1).padStart(2,'0');
-                fm.innerHTML += `<option value="${v}">${m} 2027</option>`;
-                ms.innerHTML += `<option value="${v}">${m} 2027</option>`;
-            });
-            setFormType('income');
-            switchTab('record');
+            MONTHS_TH.forEach((m,i)=>{ const v=String(i+1).padStart(2,'0'); fm.innerHTML+=`<option value="${v}">${m} 2027</option>`; ms.innerHTML+=`<option value="${v}">${m} 2027</option>`; });
+            setFormType('income'); switchTab('record');
+            loadTxDraft(); loadBkDraft();
             if (window.lucide) lucide.createIcons();
-            try { db = await openDB(); transactions = await loadAll(); updateBadge(); } catch(e) {}
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
+            try {
+                db = await openDB();
+                transactions = await getAllStore(STORE_TX);
+                bookings = await getAllStore(STORE_BK);
+                updateBadges();
+            } catch(e) {}
+            syncTwoWay(false);
+            if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
         })();
     </script>
 </body>
