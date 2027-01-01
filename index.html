@@ -74,7 +74,7 @@
                     <h1 class="text-sm sm:text-lg font-bold tracking-wider text-white leading-tight">
                         RIMLIGHT <span class="text-rim-400 font-medium">STUDIO</span>
                     </h1>
-                    <p class="text-[10px] sm:text-xs text-zinc-400">Finance & Booking 2027 • v2.0</p>
+                    <p class="text-[10px] sm:text-xs text-zinc-400">Finance & Booking 2027 • Auto-Save</p>
                 </div>
             </div>
 
@@ -108,14 +108,14 @@
         <!-- Navigation Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-studio-800/70">
             <nav class="flex items-center gap-1.5 overflow-x-auto py-2" id="mainNavTabs">
+                <button onclick="switchTab('record')" data-tab="record" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>บันทึกงาน</span>
+                </button>
                 <button onclick="switchTab('booking')" data-tab="booking" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
                     <i data-lucide="calendar-range" class="w-4 h-4"></i>
                     <span>Booking คิว</span>
                     <span id="bookingBadgeCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-studio-800 text-rim-400 border border-studio-700">0</span>
-                </button>
-                <button onclick="switchTab('record')" data-tab="record" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
-                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-                    <span>บันทึกรายจ่าย</span>
                 </button>
                 <button onclick="switchTab('history')" data-tab="history" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
                     <i data-lucide="receipt" class="w-4 h-4"></i>
@@ -130,10 +130,6 @@
                     <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                     <span>สรุปทั้งปี 2027</span>
                 </button>
-                <button onclick="switchTab('about')" data-tab="about" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
-                    <i data-lucide="info" class="w-4 h-4"></i>
-                    <span>เกี่ยวกับแอป</span>
-                </button>
             </nav>
         </div>
     </header>
@@ -143,14 +139,14 @@
         <!-- ========================================================== -->
         <!-- PAGE: BOOKING คิวถ่ายภาพ                                   -->
         <!-- ========================================================== -->
-        <section id="tab-booking" class="tab-panel fade-in space-y-6">
+        <section id="tab-booking" class="tab-panel hidden fade-in space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-bold text-white flex items-center gap-2">
                         <span class="w-2 h-6 rounded-full bg-rim-400"></span>
                         ระบบ Booking คิวถ่ายภาพ — RIMLIGHT
                     </h2>
-                    <p class="text-xs text-zinc-400 mt-0.5">เมื่อกด "ชำระเสร็จสิ้น" ระบบจะส่งยอดเข้าบัญชีรายรับให้อัตโนมัติทันที</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">ปฏิทินอัปเดตสัญลักษณ์คิวทันที • Auto-Save ร่างฟอร์ม & ซิงค์ขึ้น Google Sheets</p>
                 </div>
                 <div class="flex items-center gap-3 text-xs">
                     <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> มีคิวรอชำระ</span>
@@ -299,7 +295,7 @@
             <div class="space-y-3">
                 <h3 class="text-base font-bold text-emerald-400 flex items-center gap-2">
                     <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                    <span>คิวที่สำเร็จแล้ว & เข้าบัญชีรายรับอัตโนมัติ</span>
+                    <span>คิวที่สำเร็จแล้ว & ออกใบเสร็จร้าน RIMLIGHT</span>
                     <span id="completedCount" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0</span>
                 </h3>
                 <div id="completedBookingList" class="space-y-2.5"></div>
@@ -307,17 +303,17 @@
         </section>
 
         <!-- ========================================================== -->
-        <!-- PAGE: บันทึกรายจ่ายเท่านั้น (รายรับดึงจาก Booking)         -->
+        <!-- PAGE: บันทึกงาน (รายรับ / รายจ่าย)                          -->
         <!-- ========================================================== -->
-        <section id="tab-record" class="tab-panel hidden fade-in">
+        <section id="tab-record" class="tab-panel fade-in">
             <div class="max-w-3xl mx-auto space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                            <span class="w-2 h-6 rounded-full bg-rose-500 inline-block"></span>
-                            <span id="recordHeaderText">บันทึกรายจ่ายใหม่</span>
+                            <span class="w-2 h-6 rounded-full bg-rim-400 inline-block"></span>
+                            <span id="recordHeaderText">บันทึกรายรับ / รายจ่ายใหม่</span>
                         </h2>
-                        <p class="text-xs text-zinc-400 mt-1">รายรับจะถูกส่งมาจากคิวที่ชำระสำเร็จในหน้า Booking อัตโนมัติ</p>
+                        <p class="text-xs text-zinc-400 mt-1">Auto-Save ร่างฟอร์มอัตโนมัติ • ซิงค์ประวัติเก่าและใหม่ขึ้น Google Sheets</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button onclick="pushAllLocalToCloud()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 transition flex items-center gap-1">
@@ -328,12 +324,20 @@
                     </div>
                 </div>
 
-                <div class="bg-studio-900 border border-studio-700/80 border-t border-t-rose-500/50 rounded-2xl p-5 sm:p-7 shadow-2xl">
+                <div class="bg-studio-900 border border-studio-700/80 rim-border-top rounded-2xl p-5 sm:p-7 shadow-2xl">
                     <form id="txForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
                         <input type="hidden" id="editId" value="">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs px-3 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold">รายจ่าย (ซื้อของ / เดินทาง / อุปกรณ์)</span>
+                            <span class="text-[11px] text-zinc-400">กรอกข้อมูล</span>
                             <span id="txDraftBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-rim-500/15 text-rim-400">เซฟร่างอัตโนมัติ</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 p-1.5 bg-studio-950 rounded-2xl border border-studio-800">
+                            <button type="button" id="btnTypeIncome" onclick="setFormType('income'); saveTxDraft();" class="py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i> รายรับ (งานถ่ายภาพ)
+                            </button>
+                            <button type="button" id="btnTypeExpense" onclick="setFormType('expense'); saveTxDraft();" class="py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> รายจ่าย (ซื้อของ/เดินทาง)
+                            </button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -342,7 +346,7 @@
                                 <input type="date" id="txDate" required value="2027-01-15" onchange="saveTxDraft()" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-rim-500">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-1.5">จำนวนเงินที่จ่าย (บาท) *</label>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1.5" id="amountLabel">จำนวนเงินที่ได้รับ (บาท) *</label>
                                 <div class="relative">
                                     <span class="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 font-medium">฿</span>
                                     <input type="number" id="txAmount" required min="1" step="any" oninput="saveTxDraft()" placeholder="0.00" class="w-full bg-studio-850 border border-studio-700 text-white text-base font-semibold rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-rim-500">
@@ -350,7 +354,39 @@
                             </div>
                         </div>
 
-                        <div class="space-y-4">
+                        <div id="incomeFields" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-2">ประเภทงานถ่ายภาพ *</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="รับปริญญา" checked onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🎓 รับปริญญา</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="พอร์ตเทรต" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">📸 พอร์ตเทรต</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="อีเว้นท์" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🎉 อีเว้นท์</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="งานแต่ง" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">💍 งานแต่ง</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="งานบวช" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">🙏 งานบวช</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="jobCategory" value="อื่นๆ" onchange="saveTxDraft()" class="peer sr-only"><div class="px-3 py-2.5 rounded-xl border border-studio-700 bg-studio-850 text-center text-xs sm:text-sm text-zinc-300 peer-checked:border-rim-400 peer-checked:bg-rim-500/15 peer-checked:text-rim-300 peer-checked:font-semibold transition">✨ อื่นๆ</div></label>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">ชื่องาน / รายละเอียด</label>
+                                    <input type="text" id="txTitleIncome" oninput="saveTxDraft()" placeholder="เช่น รับปริญญา มมส. (เต็มวัน)" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">ชื่อลูกค้า / สถานที่</label>
+                                    <input type="text" id="txClient" oninput="saveTxDraft()" placeholder="เช่น คุณมายด์ / ขอนแก่น" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1.5">สถานะการรับเงิน</label>
+                                <select id="txStatus" onchange="saveTxDraft()" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
+                                    <option value="ชำระครบ">ชำระครบแล้ว</option>
+                                    <option value="มัดจำแล้ว">มัดจำแล้ว</option>
+                                    <option value="รอชำระ">รอชำระเงิน</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="expenseFields" class="hidden space-y-4">
                             <div>
                                 <label class="block text-xs font-medium text-zinc-400 mb-2">หมวดหมู่รายจ่าย *</label>
                                 <div class="grid grid-cols-2 gap-2.5">
@@ -362,7 +398,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-medium text-zinc-400 mb-1.5">ซื้ออะไรไป / จ่ายค่าอะไรไป</label>
-                                <input type="text" id="txTitleExpense" oninput="saveTxDraft()" placeholder="เช่น ค่าน้ำมันไปกลับ, ซื้อ SD Card, ถ่านแฟลช" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
+                                <input type="text" id="txTitleExpense" oninput="saveTxDraft()" placeholder="เช่น ค่าน้ำมันไปกลับ, ซื้อ SD Card" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
                             </div>
                         </div>
 
@@ -381,7 +417,7 @@
                         </div>
 
                         <div class="flex gap-2 pt-2">
-                            <button type="submit" id="submitBtn" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-bold text-sm transition">บันทึกรายจ่าย</button>
+                            <button type="submit" id="submitBtn" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-rim-500 to-amber-600 text-studio-950 font-bold text-sm transition">บันทึกรายการ</button>
                             <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden px-4 py-3.5 rounded-xl border border-studio-700 text-zinc-300 text-sm">ยกเลิก</button>
                         </div>
                     </form>
@@ -392,11 +428,11 @@
         <!-- PAGE: ประวัติ & สลิป -->
         <section id="tab-history" class="tab-panel hidden fade-in space-y-4">
             <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="ค้นหาชื่องาน, ลูกค้า, รายจ่าย..." class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white">
+                <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="ค้นหาชื่องาน, ลูกค้า..." class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white">
                 <select id="filterMonth" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white"><option value="all">ทุกเดือน (2027)</option></select>
                 <select id="filterType" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white">
                     <option value="all">ทั้งรายรับและรายจ่าย</option>
-                    <option value="income">เฉพาะรายรับ (จากคิวสำเร็จ)</option>
+                    <option value="income">เฉพาะรายรับ</option>
                     <option value="expense">เฉพาะรายจ่าย</option>
                 </select>
             </div>
@@ -425,69 +461,6 @@
                 <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4"><div class="h-60"><canvas id="annualExpensePie"></canvas></div></div>
             </div>
         </section>
-
-        <!-- ========================================================== -->
-        <!-- PAGE: เกี่ยวกับแอป (Version, Changelog, Copyright)          -->
-        <!-- ========================================================== -->
-        <section id="tab-about" class="tab-panel hidden fade-in">
-            <div class="max-w-3xl mx-auto space-y-6">
-                <!-- App Info Header -->
-                <div class="bg-studio-900 border border-rim-500/40 rounded-2xl p-6 text-center space-y-3 rim-glow">
-                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-rim-400 via-rim-500 to-orange-700 p-[2px]">
-                        <div class="w-full h-full bg-studio-950 rounded-[14px] flex items-center justify-center">
-                            <i data-lucide="aperture" class="w-8 h-8 text-rim-400"></i>
-                        </div>
-                    </div>
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-wide">RIMLIGHT <span class="text-rim-400">PHOTO STUDIO</span></h2>
-                        <p class="text-xs sm:text-sm text-zinc-400 mt-1">ระบบจัดการคิวถ่ายภาพและบัญชีรายรับ-รายจ่าย (PWA 2027)</p>
-                    </div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rim-500/15 border border-rim-500/40 text-rim-300 text-xs font-semibold">
-                        <span>Version 2.0.0</span>
-                        <span>•</span>
-                        <span>อัปเดตล่าสุด: 1 มกราคม 2027</span>
-                    </div>
-                </div>
-
-                <!-- Changelog -->
-                <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-6 space-y-4">
-                    <h3 class="text-base font-bold text-white flex items-center gap-2">
-                        <i data-lucide="history" class="w-4 h-4 text-rim-400"></i>
-                        ประวัติการอัปเดต (Changelog)
-                    </h3>
-                    <div class="space-y-4 text-xs sm:text-sm">
-                        <div class="border-l-2 border-rim-400 pl-4 space-y-1">
-                            <p class="font-bold text-rim-400">v2.0.0 — 1 ม.ค. 2027 (เวอร์ชันปัจจุบัน)</p>
-                            <ul class="list-disc list-inside text-zinc-300 space-y-1">
-                                <li>ตัดฟอร์มกรอกรายรับออก เปลี่ยนเป็นหน้า <b>บันทึกรายจ่าย</b> อย่างเดียว เพื่อลดความซ้ำซ้อน</li>
-                                <li>ปรับระบบให้ <b>ส่งยอดรายรับอัตโนมัติ</b> ทันทีเมื่อกด "ชำระเสร็จสิ้น" ในหน้า Booking คิว</li>
-                                <li>ยังคงการคำนวณสรุปรายรับ-รายจ่าย และกำไรสุทธิทั้งรายเดือนและทั้งปี 2027</li>
-                                <li>เพิ่มหน้า <b>เกี่ยวกับแอป</b> แสดงเวอร์ชัน ประวัติการอัปเดต และลิขสิทธิ์</li>
-                            </ul>
-                        </div>
-                        <div class="border-l-2 border-zinc-700 pl-4 space-y-1">
-                            <p class="font-semibold text-zinc-300">v1.5.0</p>
-                            <ul class="list-disc list-inside text-zinc-400 space-y-1">
-                                <li>เพิ่มระบบซิงค์ข้อมูล 2 ทาง (Two-way Merge Sync) ร่วมกับ Google Sheets และ Drive</li>
-                                <li>เพิ่มปุ่ม <b>ดันประวัติเดิมขึ้นชีต</b> และระบบ <b>Auto-Save ร่างฟอร์ม</b> ด้วย localStorage</li>
-                            </ul>
-                        </div>
-                        <div class="border-l-2 border-zinc-800 pl-4 space-y-1">
-                            <p class="font-semibold text-zinc-400">v1.0.0</p>
-                            <ul class="list-disc list-inside text-zinc-500 space-y-1">
-                                <li>เปิดตัวระบบ Booking คิวถ่ายภาพ ปฏิทินคิว ใบเสร็จรับเงิน และบัญชี IndexedDB</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Copyright & License -->
-                <div class="bg-studio-900 border border-studio-800 rounded-2xl p-5 text-center space-y-1">
-                    <p class="text-xs sm:text-sm font-semibold text-zinc-200">© 2027 RIMLIGHT PHOTO STUDIO. สงวนลิขสิทธิ์ทั้งหมด</p>
-                    <p class="text-[11px] text-zinc-500">พัฒนาและออกแบบสำหรับใช้งานภายใน RIMLIGHT PHOTO STUDIO เท่านั้น</p>
-                </div>
-            </div>
-        </section>
     </main>
 
     <!-- Slip Modal -->
@@ -505,7 +478,7 @@
                 <div>
                     <p class="text-[11px] uppercase tracking-widest text-rim-400 font-semibold">ใบเสร็จรับเงิน / หลักฐานการชำระ</p>
                     <h3 class="text-xl font-bold text-white">ร้าน RIMLIGHT</h3>
-                    <p class="text-[11px] text-zinc-400">ออกในนามร้าน RIMLIGHT PHOTO STUDIO</p>
+                    <p class="text-[11px] text-zinc-400">ออกในนามร้าน RIMLIGHT (ไม่ใช่บริษัท)</p>
                 </div>
                 <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">ชำระเสร็จสิ้น</span>
             </div>
@@ -525,7 +498,7 @@
         const DB_NAME = 'RimlightFinance2027DB';
         const STORE_TX = 'transactions';
         const STORE_BK = 'bookings';
-        const DRAFT_TX_KEY = 'rimlight_draft_tx_v2';
+        const DRAFT_TX_KEY = 'rimlight_draft_tx_v1';
         const DRAFT_BK_KEY = 'rimlight_draft_bk_v1';
         const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
         const MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -533,6 +506,7 @@
         let db = null;
         let transactions = [];
         let bookings = [];
+        let formType = 'income';
         let currentSlip = '';
         let bkSlip = '';
         let calYear = 2027;
@@ -585,6 +559,7 @@
             }
         }
 
+        // ===== TWO-WAY MERGE SYNC (ไม่ล้างประวัติเดิมในเครื่อง!) =====
         async function syncTwoWay(showAlert = false) {
             try {
                 setSyncStatus('loading', 'กำลังซิงค์ 2 ทาง...');
@@ -592,7 +567,7 @@
                 const json = await res.json();
                 if (!json || !json.ok) {
                     setSyncStatus('err', 'Token ไม่ตรง');
-                    if (showAlert) alert('ดึงข้อมูลไม่สำเร็จ กรุณาเช็ก Token หรือการ Deploy ของ Apps Script (ตั้งค่า Who has access เป็น Anyone)');
+                    if (showAlert) alert('ดึงข้อมูลไม่สำเร็จ กรุณาเช็ก Token หรือการ Deploy ของ Apps Script');
                     return;
                 }
 
@@ -620,9 +595,11 @@
                 const cloudTxIds = new Set(cloudTx.map(x => x.id));
                 const cloudBkIds = new Set(cloudBk.map(x => x.id));
 
+                // 1) ดึงข้อมูลจากชีตที่ยังไม่มีในเครื่อง (หรืออัปเดตให้ตรงกัน)
                 for (const t of cloudTx) await putStore(STORE_TX, t);
                 for (const b of cloudBk) await putStore(STORE_BK, b);
 
+                // 2) ดันประวัติเดิมที่มีในเครื่อง แต่ยังไม่มีในชีต -> ขึ้นชีตอัตโนมัติ
                 let pushed = 0;
                 const localTx = await getAllStore(STORE_TX);
                 for (const t of localTx) {
@@ -679,29 +656,42 @@
         function saveTxDraft() {
             if (document.getElementById('editId').value) return;
             const draft = {
+                type: formType,
                 date: document.getElementById('txDate').value,
                 amount: document.getElementById('txAmount').value,
+                jobCategory: (document.querySelector('input[name="jobCategory"]:checked') || {}).value || 'รับปริญญา',
                 expenseCategory: (document.querySelector('input[name="expenseCategory"]:checked') || {}).value || 'ค่าเดินทาง',
-                titleExpense: document.getElementById('txTitleExpense').value
+                titleIncome: document.getElementById('txTitleIncome').value,
+                titleExpense: document.getElementById('txTitleExpense').value,
+                client: document.getElementById('txClient').value,
+                status: document.getElementById('txStatus').value
             };
             localStorage.setItem(DRAFT_TX_KEY, JSON.stringify(draft));
             document.getElementById('txDraftBadge').classList.remove('hidden');
         }
+
         function loadTxDraft() {
             try {
                 const d = JSON.parse(localStorage.getItem(DRAFT_TX_KEY) || 'null');
                 if (!d) return;
+                if (d.type) setFormType(d.type);
                 if (d.date) document.getElementById('txDate').value = d.date;
                 if (d.amount) document.getElementById('txAmount').value = d.amount;
+                if (d.jobCategory) { const r = document.querySelector(`input[name="jobCategory"][value="${d.jobCategory}"]`); if (r) r.checked = true; }
                 if (d.expenseCategory) { const r = document.querySelector(`input[name="expenseCategory"][value="${d.expenseCategory}"]`); if (r) r.checked = true; }
+                if (d.titleIncome) document.getElementById('txTitleIncome').value = d.titleIncome;
                 if (d.titleExpense) document.getElementById('txTitleExpense').value = d.titleExpense;
-                if (d.amount || d.titleExpense) document.getElementById('txDraftBadge').classList.remove('hidden');
+                if (d.client) document.getElementById('txClient').value = d.client;
+                if (d.status) document.getElementById('txStatus').value = d.status;
+                if (d.amount || d.titleIncome || d.titleExpense || d.client) document.getElementById('txDraftBadge').classList.remove('hidden');
             } catch {}
         }
+
         function clearTxDraft() {
             localStorage.removeItem(DRAFT_TX_KEY);
             document.getElementById('txDraftBadge').classList.add('hidden');
         }
+
         function saveBkDraft() {
             if (document.getElementById('bookingEditId').value) return;
             const draft = {
@@ -718,6 +708,7 @@
             localStorage.setItem(DRAFT_BK_KEY, JSON.stringify(draft));
             document.getElementById('bkDraftBadge').classList.remove('hidden');
         }
+
         function loadBkDraft() {
             try {
                 const d = JSON.parse(localStorage.getItem(DRAFT_BK_KEY) || 'null');
@@ -735,6 +726,7 @@
                 if (d.client || d.total || d.location) document.getElementById('bkDraftBadge').classList.remove('hidden');
             } catch {}
         }
+
         function clearBkDraft() {
             localStorage.removeItem(DRAFT_BK_KEY);
             document.getElementById('bkDraftBadge').classList.add('hidden');
@@ -927,23 +919,26 @@
             } else removeBkSlip();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-
-        // ===== เมื่อกด "ชำระเสร็จสิ้น" จะส่งยอดเข้าบัญชีรายรับอัตโนมัติทันที =====
         async function markBookingCompleted(id) {
             const b = bookings.find(x => x.id === id); if (!b) return;
-            if (!confirm('ยืนยันว่าชำระเสร็จสิ้นแล้ว?\nระบบจะย้ายเข้าลิสต์สำเร็จ ออกใบเสร็จ และส่งยอดเข้าบัญชีรายรับให้อัตโนมัติ')) return;
-            b.completed = true;
-            b.balance = 0;
+            if (!confirm('ยืนยันว่าชำระเสร็จสิ้นและงานสำเร็จแล้ว? ระบบจะย้ายเข้าลิสต์สำเร็จและออกใบเสร็จในนามร้าน RIMLIGHT')) return;
+            b.completed = true; b.balance = 0;
             b.completedAt = new Date().toISOString().slice(0, 10);
             b.receiptNo = b.receiptNo || 'RL-' + String(Date.now()).slice(-6);
-
-            // ส่งเข้าบัญชีรายรับอัตโนมัติ
+            await putStore(STORE_BK, b);
+            bookings = await getAllStore(STORE_BK);
+            renderBookingPage(); openReceipt(b.id);
+            cloudPost({ action: 'upsert', target: 'bookings', item: b });
+        }
+        async function pushBookingToIncome(id) {
+            const b = bookings.find(x => x.id === id); if (!b) return;
+            if (b.addedToIncome) return alert('โอนยอดเข้าบัญชีรายรับแล้ว');
             const tx = {
                 id: 'tx_bk_' + b.id,
                 type: 'income',
                 date: b.completedAt || b.date,
                 amount: Number(b.total || 0),
-                category: b.jobType.includes('รับปริญญา') ? 'รับปริญญา' : (['งานแต่ง','งานบวช','พอร์ตเทรต','งานอีเว้นท์'].includes(b.jobType) ? b.jobType : 'อื่นๆ'),
+                category: b.jobType.includes('รับปริญญา') ? 'รับปริญญา' : (['งานแต่ง','งานบวช','พอร์ตเทรต'].includes(b.jobType) ? b.jobType : 'อื่นๆ'),
                 title: `${b.jobType} (${b.slot})`,
                 client: `${b.client || '-'} @ ${b.location}`,
                 status: 'ชำระครบ',
@@ -953,17 +948,13 @@
             await putStore(STORE_TX, tx);
             b.addedToIncome = true;
             await putStore(STORE_BK, b);
-
             transactions = await getAllStore(STORE_TX);
             bookings = await getAllStore(STORE_BK);
-            updateBadges();
-            renderBookingPage();
-            openReceipt(b.id);
-
+            updateBadges(); renderBookingPage();
             await cloudPost({ action: 'upsert', target: 'transactions', item: tx });
             await cloudPost({ action: 'upsert', target: 'bookings', item: b });
+            alert('โอนยอดเข้าบัญชีรายรับ 2027 และซิงค์ขึ้นชีตเรียบร้อยแล้ว');
         }
-
         async function deleteBooking(id) {
             if (!confirm('ต้องการลบคิวนี้ใช่หรือไม่?')) return;
             await delStore(STORE_BK, id);
@@ -1049,7 +1040,7 @@
                 <div class="bg-studio-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400">สำเร็จแล้ว • เข้าบัญชีรายรับแล้ว</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400">สำเร็จแล้ว</span>
                             <span class="text-xs text-zinc-400">เลขที่ ${b.receiptNo || '-'}</span>
                             <span class="text-xs text-zinc-300">ถ่าย: <b>${b.date}</b> (${b.slot})</span>
                         </div>
@@ -1058,6 +1049,9 @@
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <button onclick="openReceipt('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rim-500 text-studio-950">ดูใบเสร็จ RIMLIGHT</button>
+                        <button onclick="pushBookingToIncome('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs ${b.addedToIncome ? 'bg-studio-800 text-emerald-400 cursor-default' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">
+                            ${b.addedToIncome ? '✓ เข้าบัญชีรายรับแล้ว' : 'โอนเข้าบัญชีรายรับ'}
+                        </button>
                         <button onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-800 text-rose-400">ลบ</button>
                     </div>
                 </div>`).join('') : `<div class="bg-studio-900 border border-studio-800 rounded-2xl p-6 text-center text-xs text-zinc-500">ยังไม่มีคิวที่สำเร็จ</div>`;
@@ -1088,7 +1082,24 @@
         }
         function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
 
-        // ---------------- EXPENSE LOGIC ----------------
+        // ---------------- FINANCE LOGIC ----------------
+        function setFormType(type) {
+            formType = type;
+            const bInc = document.getElementById('btnTypeIncome'), bExp = document.getElementById('btnTypeExpense');
+            const fInc = document.getElementById('incomeFields'), fExp = document.getElementById('expenseFields');
+            const lbl = document.getElementById('amountLabel');
+            if (type === 'income') {
+                bInc.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+                bExp.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400';
+                fInc.classList.remove('hidden'); fExp.classList.add('hidden');
+                lbl.innerHTML = 'จำนวนเงินที่ได้รับ (บาท) *';
+            } else {
+                bExp.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-rose-500/20 text-rose-400 border border-rose-500/40';
+                bInc.className = 'py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-zinc-400';
+                fExp.classList.remove('hidden'); fInc.classList.add('hidden');
+                lbl.innerHTML = 'จำนวนเงินที่จ่าย (บาท) *';
+            }
+        }
         function handleSlipUpload(event) {
             const f = event.target.files[0]; if (!f) return;
             compressImage(f, (b64) => {
@@ -1107,17 +1118,20 @@
             e.preventDefault();
             const editId = document.getElementById('editId').value;
             const existing = editId ? transactions.find(x => x.id === editId) : null;
-            const category = document.querySelector('input[name="expenseCategory"]:checked').value;
-            const title = document.getElementById('txTitleExpense').value.trim() || category;
+            const category = formType === 'income'
+                ? document.querySelector('input[name="jobCategory"]:checked').value
+                : document.querySelector('input[name="expenseCategory"]:checked').value;
+            const title = formType === 'income'
+                ? (document.getElementById('txTitleIncome').value.trim() || category)
+                : (document.getElementById('txTitleExpense').value.trim() || category);
             const item = {
                 id: editId || 'tx_' + Date.now(),
-                type: 'expense',
+                type: formType,
                 date: document.getElementById('txDate').value,
                 amount: Number(document.getElementById('txAmount').value),
-                category,
-                title,
-                client: '',
-                status: 'ชำระครบ',
+                category, title,
+                client: formType === 'income' ? document.getElementById('txClient').value.trim() : '',
+                status: formType === 'income' ? document.getElementById('txStatus').value : 'ชำระครบ',
                 slip: currentSlip,
                 slipUrl: (currentSlip && currentSlip.startsWith('http')) ? currentSlip : (existing ? (existing.slipUrl || '') : '')
             };
@@ -1130,32 +1144,41 @@
                 await putStore(STORE_TX, item);
                 transactions = await getAllStore(STORE_TX);
             }
-            alert(editId ? 'อัปเดตรายจ่ายเรียบร้อยแล้ว' : 'บันทึกรายจ่ายเรียบร้อยแล้ว');
+            alert(editId ? 'อัปเดตเรียบร้อยแล้ว' : 'บันทึกรายการเรียบร้อยแล้ว');
         }
         function resetForm() {
             document.getElementById('editId').value = '';
             document.getElementById('txAmount').value = '';
+            document.getElementById('txTitleIncome').value = '';
             document.getElementById('txTitleExpense').value = '';
-            document.getElementById('recordHeaderText').textContent = 'บันทึกรายจ่ายใหม่';
-            document.getElementById('submitBtn').textContent = 'บันทึกรายจ่าย';
+            document.getElementById('txClient').value = '';
+            document.getElementById('recordHeaderText').textContent = 'บันทึกรายรับ / รายจ่ายใหม่';
+            document.getElementById('submitBtn').textContent = 'บันทึกรายการ';
             document.getElementById('cancelEditBtn').classList.add('hidden');
             removeSlip(); clearTxDraft();
         }
         function editTx(id) {
-            const t = transactions.find(x => x.id === id); if (!t || t.type !== 'expense') return;
-            switchTab('record');
+            const t = transactions.find(x => x.id === id); if (!t) return;
+            switchTab('record'); setFormType(t.type);
             document.getElementById('editId').value = t.id;
             document.getElementById('txDate').value = t.date;
             document.getElementById('txAmount').value = t.amount;
-            const r = document.querySelector(`input[name="expenseCategory"][value="${t.category}"]`); if (r) r.checked = true;
-            document.getElementById('txTitleExpense').value = t.title || '';
+            if (t.type === 'income') {
+                const r = document.querySelector(`input[name="jobCategory"][value="${t.category}"]`); if (r) r.checked = true;
+                document.getElementById('txTitleIncome').value = t.title || '';
+                document.getElementById('txClient').value = t.client || '';
+                document.getElementById('txStatus').value = t.status || 'ชำระครบ';
+            } else {
+                const r = document.querySelector(`input[name="expenseCategory"][value="${t.category}"]`); if (r) r.checked = true;
+                document.getElementById('txTitleExpense').value = t.title || '';
+            }
             currentSlip = t.slip || t.slipUrl || '';
             if (currentSlip) {
                 document.getElementById('slipPreview').src = currentSlip;
                 document.getElementById('slipPreviewWrap').classList.remove('hidden');
                 document.getElementById('slipStatus').textContent = 'มีสลิปแนบอยู่';
             } else removeSlip();
-            document.getElementById('recordHeaderText').textContent = 'แก้ไขรายจ่าย';
+            document.getElementById('recordHeaderText').textContent = 'แก้ไขรายการ';
             document.getElementById('submitBtn').textContent = 'บันทึกการแก้ไข';
             document.getElementById('cancelEditBtn').classList.remove('hidden');
         }
@@ -1184,14 +1207,13 @@
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-[11px] px-2 py-0.5 rounded-full ${inc ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${t.category}</span>
                             <span class="text-[11px] text-zinc-500">${t.date}</span>
-                            ${inc ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rim-500/10 text-rim-400">จาก Booking</span>' : ''}
                         </div>
                         <p class="text-sm font-medium text-white mt-1">${t.title} <span class="text-xs text-zinc-400">${t.client ? `(${t.client})` : ''}</span></p>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="font-bold ${inc ? 'text-emerald-400' : 'text-rose-400'}">${inc ? '+' : '-'}${fmt(t.amount)}</span>
                         ${(t.slip || t.slipUrl) ? `<button onclick="openTxSlip('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rim-500/15 text-rim-400">สลิป</button>` : ''}
-                        ${!inc ? `<button onclick="editTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-zinc-300">แก้ไข</button>` : ''}
+                        <button onclick="editTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-zinc-300">แก้ไข</button>
                         <button onclick="deleteTx('${t.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-studio-800 text-rose-400">ลบ</button>
                     </div>
                 </div>`;
@@ -1269,7 +1291,7 @@
         (async function init() {
             const fm = document.getElementById('filterMonth'), ms = document.getElementById('monthlySelect');
             MONTHS_TH.forEach((m,i)=>{ const v=String(i+1).padStart(2,'0'); fm.innerHTML+=`<option value="${v}">${m} 2027</option>`; ms.innerHTML+=`<option value="${v}">${m} 2027</option>`; });
-            switchTab('booking');
+            setFormType('income'); switchTab('record');
             loadTxDraft(); loadBkDraft();
             if (window.lucide) lucide.createIcons();
             try {
@@ -1277,7 +1299,6 @@
                 transactions = await getAllStore(STORE_TX);
                 bookings = await getAllStore(STORE_BK);
                 updateBadges();
-                renderBookingPage();
             } catch(e) {}
             syncTwoWay(false);
             if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
