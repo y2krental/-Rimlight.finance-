@@ -51,13 +51,12 @@
         .fade-in { animation: fadeIn 0.2s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Splash ring */
         .splash-ring { stroke-dasharray: 150.8; stroke-dashoffset: 150.8; transition: stroke-dashoffset 0.14s ease-out; }
 
         @media print {
             @page { size: A4 portrait; margin: 14mm; }
             body { background: #fff !important; color: #111 !important; }
-            header, main, #slipModal, #splashScreen, #topToast, .no-print { display: none !important; }
+            header, main, #slipModal, #completeBookingModal, #splashScreen, #topToast, .no-print { display: none !important; }
             #receiptModal {
                 position: static !important;
                 background: #fff !important;
@@ -84,7 +83,7 @@
 </head>
 <body class="bg-studio-950 text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-rim-500/30 selection:text-rim-300">
 
-    <!-- Splash Screen (วงโหลดถึง 100% เล็กๆ) -->
+    <!-- Splash Screen -->
     <div id="splashScreen" class="fixed inset-0 z-[70] bg-studio-950 flex flex-col items-center justify-center gap-4 transition-opacity duration-300">
         <div class="relative w-20 h-20 flex items-center justify-center">
             <svg class="w-20 h-20 -rotate-90" viewBox="0 0 60 60">
@@ -99,7 +98,7 @@
         </div>
     </div>
 
-    <!-- Top Status Toast Bar (แถบบอกสถานะด้านบนเล็กๆ ไม่เด้งป๊อบอัพ) -->
+    <!-- Top Status Toast Bar -->
     <div id="topToast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-2 transition-all duration-200 no-print">
         <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-studio-900/95 border border-rim-500/50 shadow-lg text-xs text-zinc-100 backdrop-blur-md">
             <span id="toastDot" class="w-2 h-2 rounded-full bg-rim-400"></span>
@@ -125,7 +124,7 @@
             </button>
 
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <button onclick="syncTwoWay(false)" id="syncBtn" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-xs text-zinc-300 transition active:scale-95" title="ซิงค์ข้อมูล 2 ทางกับ Google Sheets">
+                <button onclick="syncTwoWay(true)" id="syncBtn" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-studio-850 hover:bg-studio-800 border border-studio-700 text-xs text-zinc-300 transition active:scale-95" title="ซิงค์ข้อมูล 2 ทางกับ Google Sheets">
                     <span class="w-2 h-2 rounded-full bg-amber-500" id="syncDot"></span>
                     <span id="syncText" class="hidden md:inline">ซิงค์</span>
                 </button>
@@ -151,9 +150,7 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
 
-        <!-- ========================================================== -->
-        <!-- PAGE 0: หน้าหลัก (HUB เมนูแยกหน้า + อัปเดต + ลิขสิทธิ์)     -->
-        <!-- ========================================================== -->
+        <!-- PAGE 0: หน้าหลัก -->
         <section id="tab-home" class="tab-panel fade-in space-y-6">
             <div class="bg-studio-900 border border-studio-700/80 rim-border-top rounded-2xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -175,7 +172,6 @@
                 </div>
             </div>
 
-            <!-- เมนูหลักแยกหน้า -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <button onclick="switchTab('booking')" class="group text-left bg-studio-900 hover:bg-studio-850 border border-studio-700/80 hover:border-rim-400/60 rounded-2xl p-5 transition flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between">
@@ -186,7 +182,7 @@
                     </div>
                     <div>
                         <h3 class="font-bold text-base text-white group-hover:text-rim-300 transition">Booking คิวถ่ายภาพ</h3>
-                        <p class="text-xs text-zinc-400 mt-1">ปฏิทินคิว มัดจำ ออกใบเสร็จทางการพร้อมสลิปลูกค้า</p>
+                        <p class="text-xs text-zinc-400 mt-1">ปฏิทินคิว มัดจำ สลิปปิดยอด และใบเสร็จทางการ</p>
                     </div>
                 </button>
 
@@ -243,16 +239,15 @@
                 </button>
             </div>
 
-            <!-- บันทึกการอัปเดต & ลิขสิทธิ์ -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <div class="lg:col-span-8 bg-studio-900 border border-studio-700/80 rounded-2xl p-5 space-y-2.5">
                     <h3 class="text-sm font-bold text-rim-400 flex items-center gap-2">
                         <i data-lucide="history" class="w-4 h-4"></i> บันทึกการอัปเดต (Changelog)
                     </h3>
                     <ul class="text-xs text-zinc-300 space-y-1.5 leading-relaxed">
-                        <li><span class="text-emerald-400 font-semibold">v2.3 (2027)</span> — เพิ่มหน้าหลักแยกเมนู, วงโหลดต้อนรับ 0–100%, แถบสถานะด้านบนแทนป๊อบอัพ และใบเสร็จทางการพร้อมแนบสลิปหลักฐานการจ่ายเงิน</li>
+                        <li><span class="text-emerald-400 font-semibold">v2.4 (2027)</span> — เพิ่มตัวเลือก "เต็มวัน", เปลี่ยนเป็น "ช่องทางติดต่อลูกค้า", แนบสลิปหลังจบงานก่อนออกใบเสร็จ และรองรับอัปโหลดสลิปปิดยอดขึ้น Drive</li>
+                        <li><span class="text-zinc-400 font-semibold">v2.3</span> — หน้าหลักแยกเมนู, วงโหลดต้อนรับ 0–100%, แถบสถานะด้านบนแทนป๊อบอัพ และใบเสร็จทางการพร้อมสลิปลูกค้า</li>
                         <li><span class="text-zinc-400 font-semibold">v2.2</span> — ซิงค์ 2 ทางกับ Google Sheets + ดันประวัติเดิมขึ้นชีต + Auto-Save ร่างฟอร์ม</li>
-                        <li><span class="text-zinc-400 font-semibold">v2.1</span> — ปฏิทิน Booking คิวถ่ายภาพ คำนวณมัดจำ/ยอดคงเหลืออัตโนมัติ</li>
                     </ul>
                 </div>
                 <div class="lg:col-span-4 bg-studio-900 border border-studio-700/80 rounded-2xl p-5 flex flex-col justify-between">
@@ -270,7 +265,7 @@
             </div>
         </section>
 
-        <!-- Sub-page Back Bar (แสดงเมื่ออยู่ในเมนูย่อย) -->
+        <!-- Sub-page Back Bar -->
         <div id="subPageBar" class="hidden flex items-center justify-between gap-2 pb-1">
             <button onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-studio-900 hover:bg-studio-850 border border-studio-700 text-xs sm:text-sm text-rim-400 font-medium transition">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับหน้าหลัก
@@ -284,9 +279,7 @@
             </div>
         </div>
 
-        <!-- ========================================================== -->
-        <!-- PAGE: BOOKING คิวถ่ายภาพ                                   -->
-        <!-- ========================================================== -->
+        <!-- PAGE: BOOKING คิวถ่ายภาพ -->
         <section id="tab-booking" class="tab-panel hidden fade-in space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -362,6 +355,7 @@
                             <div>
                                 <label class="block text-xs text-zinc-400 mb-1.5">ช่วงเวลา <span class="text-rose-400">*</span></label>
                                 <select id="bkSlot" onchange="toggleCustomTime(); saveBkDraft();" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                                    <option value="เต็มวัน">เต็มวัน</option>
                                     <option value="ครึ่งวันเช้า-เที่ยง (งานแต่ง)">ครึ่งวันเช้า-เที่ยง (งานแต่ง)</option>
                                     <option value="ครึ่งวันบ่าย-ฉลองเย็น (งานแต่ง)">ครึ่งวันบ่าย-ฉลองเย็น (งานแต่ง)</option>
                                     <option value="ครึ่งวันเช้า 3ชม.ครึ่ง (รับปริญญา)">ครึ่งวันเช้า 3ชม.ครึ่ง (รับปริญญา)</option>
@@ -374,8 +368,8 @@
                                 <input type="text" id="bkCustomTime" oninput="saveBkDraft()" placeholder="เช่น 08:00 - 12:30 น." class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
                             </div>
                             <div>
-                                <label class="block text-xs text-zinc-400 mb-1.5">ชื่อลูกค้า / รายละเอียดงาน</label>
-                                <input type="text" id="bkClient" oninput="saveBkDraft()" placeholder="เช่น คุณเอ-คุณบี / น้องมิน" class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
+                                <label class="block text-xs text-zinc-400 mb-1.5">ช่องทางติดต่อลูกค้า</label>
+                                <input type="text" id="bkClient" oninput="saveBkDraft()" placeholder="เช่น FB / IG / Line / โทร." class="w-full bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rim-500">
                             </div>
                         </div>
 
@@ -445,9 +439,7 @@
             </div>
         </section>
 
-        <!-- ========================================================== -->
-        <!-- PAGE: บันทึกงาน (รายรับ / รายจ่าย)                          -->
-        <!-- ========================================================== -->
+        <!-- PAGE: บันทึกงาน -->
         <section id="tab-record" class="tab-panel hidden fade-in">
             <div class="max-w-3xl mx-auto space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -515,8 +507,8 @@
                                     <input type="text" id="txTitleIncome" oninput="saveTxDraft()" placeholder="เช่น รับปริญญา มมส. (เต็มวัน)" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">ชื่อลูกค้า / สถานที่</label>
-                                    <input type="text" id="txClient" oninput="saveTxDraft()" placeholder="เช่น คุณมายด์ / ขอนแก่น" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
+                                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">ช่องทางติดต่อลูกค้า / สถานที่</label>
+                                    <input type="text" id="txClient" oninput="saveTxDraft()" placeholder="เช่น FB / Line / ขอนแก่น" class="w-full bg-studio-850 border border-studio-700 text-zinc-100 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-rim-500">
                                 </div>
                             </div>
                             <div>
@@ -571,7 +563,7 @@
         <!-- PAGE: ประวัติ & สลิป -->
         <section id="tab-history" class="tab-panel hidden fade-in space-y-4">
             <div class="bg-studio-900 border border-studio-700/80 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="ค้นหาชื่องาน, ลูกค้า..." class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white">
+                <input type="text" id="filterSearch" oninput="renderHistory()" placeholder="ค้นหาชื่องาน, ช่องทางติดต่อ..." class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white">
                 <select id="filterMonth" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white"><option value="all">ทุกเดือน (2027)</option></select>
                 <select id="filterType" onchange="renderHistory()" class="bg-studio-850 border border-studio-700 rounded-xl px-3.5 py-2 text-xs text-white">
                     <option value="all">ทั้งรายรับและรายจ่าย</option>
@@ -614,7 +606,35 @@
         </div>
     </div>
 
-    <!-- Official Receipt Modal (แบบทางการ + แนบสลิปหลักฐานการจ่ายเงินของลูกค้า) -->
+    <!-- Complete Booking & Final Slip Modal -->
+    <div id="completeBookingModal" onclick="closeCompleteModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 no-print">
+        <div class="bg-studio-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-emerald-400">ยืนยันปิดงาน & แนบสลิปงวดสุดท้าย</h3>
+                <button onclick="closeCompleteModal()" class="text-zinc-400 hover:text-white text-sm">✕</button>
+            </div>
+            <p id="completeBookingMeta" class="text-xs text-zinc-400"></p>
+            <div>
+                <label class="block text-xs text-zinc-400 mb-1.5">สลิป / หลักฐานการจ่ายเงินหลังจบงาน</label>
+                <div class="flex items-center gap-3">
+                    <label class="flex-1 cursor-pointer bg-studio-850 border border-dashed border-studio-700 hover:border-emerald-400 rounded-xl px-4 py-3 text-center transition">
+                        <span id="finalSlipStatus" class="text-xs text-zinc-400">คลิกเพื่อแนบสลิปปิดยอด (ถ้ามี)</span>
+                        <input type="file" id="finalSlipInput" accept="image/*" class="hidden" onchange="handleFinalSlipUpload(event)">
+                    </label>
+                    <div id="finalSlipWrap" class="hidden relative w-14 h-14 rounded-xl overflow-hidden border border-emerald-400/50 shrink-0">
+                        <img id="finalSlipPreview" src="" alt="final slip" class="w-full h-full object-cover">
+                        <button type="button" onclick="removeFinalSlip()" class="absolute top-0 right-0 bg-black/75 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-bl-lg">✕</button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button onclick="confirmCompleteBooking()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-studio-950 font-bold text-sm transition">ยืนยันชำระครบ & ออกใบเสร็จ</button>
+                <button onclick="closeCompleteModal()" class="px-4 py-2.5 rounded-xl border border-studio-700 text-zinc-300 text-sm">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Receipt Modal -->
     <div id="receiptModal" onclick="closeReceiptModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 overflow-y-auto">
         <div id="receiptCard" class="bg-studio-900 text-zinc-100 border border-rim-500/50 rounded-2xl max-w-xl w-full p-6 sm:p-8 space-y-5 shadow-2xl my-auto" onclick="event.stopPropagation()">
             <div class="flex items-start justify-between border-b rc-border border-studio-700 pb-4 gap-3">
@@ -647,7 +667,6 @@
     </div>
 
     <script>
-        // ===== GOOGLE SHEETS SYNC CONFIG =====
         const GAS_URL = 'https://script.google.com/macros/s/AKfycby2nBFrRiFzawDb15nChqvjZOCMlp6INhrNUEVuHUjOgNQYAghyow7vRhBZfwLSDm9eGQ/exec';
         const GAS_TOKEN = 'RIMLIGHT2027';
 
@@ -665,6 +684,8 @@
         let formType = 'income';
         let currentSlip = '';
         let bkSlip = '';
+        let finalSlip = '';
+        let pendingCompleteId = '';
         let calYear = 2027;
         let calMonth = 0;
         let selectedCalDate = '';
@@ -727,10 +748,7 @@
             });
         }
 
-        function toBool(v) {
-            return v === true || String(v).toUpperCase() === 'TRUE' || v === 1 || v === '1';
-        }
-
+        function toBool(v) { return v === true || String(v).toUpperCase() === 'TRUE' || v === 1 || v === '1'; }
         function normalizeDate(v) {
             if (!v) return '';
             const s = String(v);
@@ -795,7 +813,8 @@
                     balance: Number(b.balance || 0),
                     completed: toBool(b.completed),
                     addedToIncome: toBool(b.addedToIncome),
-                    slip: b.slipUrl || b.slip || ''
+                    slip: b.slipUrl || b.slip || '',
+                    finalSlip: b.finalSlipUrl || b.finalSlip || ''
                 }));
 
                 const cloudTxIds = new Set(cloudTx.map(x => x.id));
@@ -817,7 +836,11 @@
                 for (const b of localBk) {
                     if (!cloudBkIds.has(String(b.id))) {
                         const r = await cloudPost({ action: 'upsert', target: 'bookings', item: b });
-                        if (r && r.slipUrl) { b.slipUrl = r.slipUrl; b.slip = r.slipUrl; await putStore(STORE_BK, b); }
+                        if (r) {
+                            if (r.slipUrl) { b.slipUrl = r.slipUrl; b.slip = r.slipUrl; }
+                            if (r.finalSlipUrl) { b.finalSlipUrl = r.finalSlipUrl; b.finalSlip = r.finalSlipUrl; }
+                            await putStore(STORE_BK, b);
+                        }
                         pushed++;
                     }
                 }
@@ -848,7 +871,12 @@
             }
             for (const b of localBk) {
                 const r = await cloudPost({ action: 'upsert', target: 'bookings', item: b });
-                if (r) { if (r.slipUrl) { b.slipUrl = r.slipUrl; b.slip = r.slipUrl; await putStore(STORE_BK, b); } count++; }
+                if (r) {
+                    if (r.slipUrl) { b.slipUrl = r.slipUrl; b.slip = r.slipUrl; }
+                    if (r.finalSlipUrl) { b.finalSlipUrl = r.finalSlipUrl; b.finalSlip = r.finalSlipUrl; }
+                    await putStore(STORE_BK, b);
+                    count++;
+                }
             }
             transactions = await getAllStore(STORE_TX);
             bookings = await getAllStore(STORE_BK);
@@ -856,7 +884,6 @@
             showToast(`ดันขึ้นชีตสำเร็จ ${count} รายการ`, 'ok');
         }
 
-        // ===== AUTO-SAVE DRAFTS =====
         function saveTxDraft() {
             if (document.getElementById('editId').value) return;
             const draft = {
@@ -1003,7 +1030,6 @@
             document.getElementById('homePendingCount').textContent = bookings.filter(b => !b.completed).length;
         }
 
-        // ---------------- BOOKING LOGIC ----------------
         function toggleCustomTime() {
             const val = document.getElementById('bkSlot').value;
             document.getElementById('customTimeWrap').classList.toggle('hidden', val !== 'ระบุเวลา');
@@ -1067,6 +1093,8 @@
                 deliveryDate: document.getElementById('bkDeliveryDate').value,
                 slip: bkSlip,
                 slipUrl: (bkSlip && bkSlip.startsWith('http')) ? bkSlip : (existing ? (existing.slipUrl || '') : ''),
+                finalSlip: existing ? (existing.finalSlip || existing.finalSlipUrl || '') : '',
+                finalSlipUrl: existing ? (existing.finalSlipUrl || '') : '',
                 completed: existing ? !!existing.completed : false,
                 completedAt: existing ? existing.completedAt : '',
                 receiptNo: existing ? existing.receiptNo : '',
@@ -1078,8 +1106,9 @@
             updateBadges(); resetBookingForm(); renderBookingPage();
             showToast(editId ? 'อัปเดตคิวในเครื่องแล้ว' : 'บันทึกคิวในเครื่องแล้ว', 'ok');
             const res = await cloudPost({ action: 'upsert', target: 'bookings', item });
-            if (res && res.slipUrl) {
-                item.slipUrl = res.slipUrl; item.slip = res.slipUrl;
+            if (res && (res.slipUrl || res.finalSlipUrl)) {
+                if (res.slipUrl) { item.slipUrl = res.slipUrl; item.slip = res.slipUrl; }
+                if (res.finalSlipUrl) { item.finalSlipUrl = res.finalSlipUrl; item.finalSlip = res.finalSlipUrl; }
                 await putStore(STORE_BK, item);
                 bookings = await getAllStore(STORE_BK);
             }
@@ -1125,19 +1154,74 @@
             } else removeBkSlip();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        async function markBookingCompleted(id) {
+
+        function markBookingCompleted(id) {
             const b = bookings.find(x => x.id === id); if (!b) return;
-            b.completed = true; b.balance = 0;
+            pendingCompleteId = id;
+            finalSlip = b.finalSlip || b.finalSlipUrl || '';
+            document.getElementById('completeBookingMeta').textContent =
+                `${b.jobType} • ${b.client || '-'} • ยอดคงเหลือ ${fmt(b.balance)}`;
+            const wrap = document.getElementById('finalSlipWrap');
+            const status = document.getElementById('finalSlipStatus');
+            if (finalSlip) {
+                document.getElementById('finalSlipPreview').src = finalSlip;
+                wrap.classList.remove('hidden');
+                status.textContent = 'มีสลิปปิดยอดแนบอยู่';
+            } else {
+                wrap.classList.add('hidden');
+                status.textContent = 'คลิกเพื่อแนบสลิปปิดยอด (ถ้ามี)';
+            }
+            document.getElementById('completeBookingModal').classList.remove('hidden');
+        }
+        function closeCompleteModal() {
+            pendingCompleteId = '';
+            document.getElementById('completeBookingModal').classList.add('hidden');
+        }
+        function handleFinalSlipUpload(event) {
+            const f = event.target.files[0]; if (!f) return;
+            compressImage(f, (b64) => {
+                finalSlip = b64;
+                document.getElementById('finalSlipPreview').src = b64;
+                document.getElementById('finalSlipWrap').classList.remove('hidden');
+                document.getElementById('finalSlipStatus').textContent = 'แนบสลิปปิดยอดแล้ว';
+            });
+        }
+        function removeFinalSlip() {
+            finalSlip = '';
+            document.getElementById('finalSlipInput').value = '';
+            document.getElementById('finalSlipWrap').classList.add('hidden');
+            document.getElementById('finalSlipStatus').textContent = 'คลิกเพื่อแนบสลิปปิดยอด (ถ้ามี)';
+        }
+        async function confirmCompleteBooking() {
+            const id = pendingCompleteId;
+            const b = bookings.find(x => x.id === id); if (!b) return;
+            b.completed = true;
+            b.balance = 0;
             b.completedAt = new Date().toISOString().slice(0, 10);
             b.receiptNo = b.receiptNo || 'RL-' + String(Date.now()).slice(-6);
+            if (finalSlip) {
+                b.finalSlip = finalSlip;
+                if (finalSlip.startsWith('http')) b.finalSlipUrl = finalSlip;
+            }
             await putStore(STORE_BK, b);
             bookings = await getAllStore(STORE_BK);
-            updateBadges(); renderBookingPage(); openReceipt(b.id);
-            cloudPost({ action: 'upsert', target: 'bookings', item: b });
+            updateBadges();
+            renderBookingPage();
+            closeCompleteModal();
+            openReceipt(b.id);
+            const res = await cloudPost({ action: 'upsert', target: 'bookings', item: b });
+            if (res && res.finalSlipUrl) {
+                b.finalSlipUrl = res.finalSlipUrl;
+                b.finalSlip = res.finalSlipUrl;
+                await putStore(STORE_BK, b);
+                bookings = await getAllStore(STORE_BK);
+            }
         }
+
         async function pushBookingToIncome(id) {
             const b = bookings.find(x => x.id === id); if (!b) return;
             if (b.addedToIncome) return showToast('โอนยอดเข้าบัญชีรายรับแล้ว', 'info');
+            const slipRef = b.finalSlip || b.finalSlipUrl || b.slip || b.slipUrl || '';
             const tx = {
                 id: 'tx_bk_' + b.id,
                 type: 'income',
@@ -1147,8 +1231,8 @@
                 title: `${b.jobType} (${b.slot})`,
                 client: `${b.client || '-'} @ ${b.location}`,
                 status: 'ชำระครบ',
-                slip: b.slip || b.slipUrl || '',
-                slipUrl: b.slipUrl || ''
+                slip: slipRef,
+                slipUrl: slipRef.startsWith('http') ? slipRef : ''
             };
             await putStore(STORE_TX, tx);
             b.addedToIncome = true;
@@ -1228,11 +1312,11 @@
                             <span class="text-xs text-zinc-300">ถ่าย: <b>${b.date}</b> (${b.slot})</span>
                             <span class="text-xs text-zinc-400">ส่งงาน: ${b.deliveryDate}</span>
                         </div>
-                        <p class="text-sm font-semibold text-white">${b.client || 'ลูกค้า'} — ${b.location}</p>
+                        <p class="text-sm font-semibold text-white">${b.client || 'ไม่ระบุช่องทางติดต่อ'} — ${b.location}</p>
                         <p class="text-xs text-zinc-400">ราคาเต็ม ${fmt(b.total)} • มัดจำ ${fmt(b.deposit)} • <b class="text-rose-400">ยอดคงเหลือ ${fmt(b.balance)}</b></p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        ${(b.slip || b.slipUrl) ? `<button onclick="openSlipData('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-850 border border-studio-700 text-rim-400">สลิปลูกค้า</button>` : ''}
+                        ${(b.slip || b.slipUrl) ? `<button onclick="openSlipData('${b.id}', 'deposit')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-850 border border-studio-700 text-rim-400">สลิปมัดจำ</button>` : ''}
                         <button onclick="markBookingCompleted('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-studio-950 hover:bg-emerald-400">ชำระเสร็จสิ้น</button>
                         <button onclick="editBooking('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-800 text-zinc-200">แก้ไข</button>
                         <button onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-800 text-rose-400">ลบ</button>
@@ -1247,10 +1331,11 @@
                             <span class="text-xs text-zinc-400">เลขที่ ${b.receiptNo || '-'}</span>
                             <span class="text-xs text-zinc-300">ถ่าย: <b>${b.date}</b> (${b.slot})</span>
                         </div>
-                        <p class="text-sm font-semibold text-white">${b.jobType} • ${b.client || 'ลูกค้า'} — ${b.location}</p>
+                        <p class="text-sm font-semibold text-white">${b.jobType} • ${b.client || 'ไม่ระบุช่องทางติดต่อ'} — ${b.location}</p>
                         <p class="text-xs text-zinc-400">ยอดรวมชำระครบ ${fmt(b.total)} • ส่งงาน ${b.deliveryDate}</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
+                        ${(b.finalSlip || b.finalSlipUrl) ? `<button onclick="openSlipData('${b.id}', 'final')" class="px-3 py-1.5 rounded-xl text-xs bg-studio-850 border border-emerald-500/40 text-emerald-300">สลิปปิดยอด</button>` : ''}
                         <button onclick="openReceipt('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rim-500 text-studio-950">ใบเสร็จทางการ</button>
                         <button onclick="pushBookingToIncome('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs ${b.addedToIncome ? 'bg-studio-800 text-emerald-400 cursor-default' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}">
                             ${b.addedToIncome ? '✓ เข้าบัญชีรายรับแล้ว' : 'โอนเข้าบัญชีรายรับ'}
@@ -1260,8 +1345,9 @@
                 </div>`).join('') : `<div class="bg-studio-900 border border-studio-800 rounded-2xl p-6 text-center text-xs text-zinc-500">ยังไม่มีคิวที่สำเร็จ</div>`;
         }
         function renderBookingPage() { renderCalendar(); renderBookingLists(); }
-        function openSlipData(id) {
-            const b = bookings.find(x => x.id === id); const src = b && (b.slip || b.slipUrl);
+        function openSlipData(id, kind = 'deposit') {
+            const b = bookings.find(x => x.id === id); if (!b) return;
+            const src = kind === 'final' ? (b.finalSlip || b.finalSlipUrl) : (b.slip || b.slipUrl);
             if (!src) return;
             document.getElementById('slipModalImg').src = src;
             document.getElementById('slipModal').classList.remove('hidden');
@@ -1269,7 +1355,18 @@
         function openReceipt(id) {
             const b = bookings.find(x => x.id === id); if (!b) return;
             const linkedTx = transactions.find(t => t.id === 'tx_bk_' + b.id);
-            const slipSrc = b.slip || b.slipUrl || (linkedTx && (linkedTx.slip || linkedTx.slipUrl)) || '';
+            const depositSlip = b.slip || b.slipUrl || (linkedTx && (linkedTx.slip || linkedTx.slipUrl)) || '';
+            const finalSlipSrc = b.finalSlip || b.finalSlipUrl || '';
+            const slipCards = [
+                depositSlip ? `<div class="rounded-xl overflow-hidden border rc-border border-studio-700 bg-studio-950 rc-bg-soft p-2 text-center">
+                    <p class="text-[11px] rc-text-muted text-zinc-400 mb-1.5">สลิปมัดจำ</p>
+                    <img src="${depositSlip}" alt="สลิปมัดจำ" class="max-h-56 mx-auto object-contain rounded-lg">
+                </div>` : '',
+                finalSlipSrc ? `<div class="rounded-xl overflow-hidden border rc-border border-studio-700 bg-studio-950 rc-bg-soft p-2 text-center">
+                    <p class="text-[11px] rc-text-muted text-zinc-400 mb-1.5">สลิปหลังจบงาน / ปิดยอด</p>
+                    <img src="${finalSlipSrc}" alt="สลิปหลังจบงาน" class="max-h-56 mx-auto object-contain rounded-lg">
+                </div>` : ''
+            ].filter(Boolean).join('');
 
             document.getElementById('receiptBody').innerHTML = `
                 <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-studio-950 rc-bg-soft border rc-border border-studio-800">
@@ -1284,7 +1381,7 @@
                 </div>
 
                 <div class="space-y-2 py-1">
-                    <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">ชื่อลูกค้า</span><span class="font-medium rc-text-main text-right">${b.client || '-'}</span></div>
+                    <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">ช่องทางติดต่อลูกค้า</span><span class="font-medium rc-text-main text-right">${b.client || '-'}</span></div>
                     <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">ประเภทงาน</span><span class="font-medium rc-text-main text-right">${b.jobType}</span></div>
                     <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">วันที่ถ่าย / ช่วงเวลา</span><span class="rc-text-main text-right">${b.date} (${b.slot})</span></div>
                     <div class="flex justify-between gap-4"><span class="rc-text-muted text-zinc-400">สถานที่</span><span class="rc-text-main text-right">${b.location}</span></div>
@@ -1302,20 +1399,15 @@
 
                 <div class="border-t rc-border border-studio-800 pt-3 space-y-2">
                     <p class="text-xs font-semibold rc-text-main text-rim-400">หลักฐานการจ่ายเงิน (สลิปของลูกค้า)</p>
-                    ${slipSrc
-                        ? `<div class="rounded-xl overflow-hidden border rc-border border-studio-700 bg-studio-950 rc-bg-soft p-2 flex justify-center">
-                               <img src="${slipSrc}" alt="สลิปหลักฐานการจ่ายเงิน" class="max-h-64 w-auto object-contain rounded-lg">
-                           </div>`
-                        : `<div class="rounded-xl border border-dashed rc-border border-studio-700 p-3 text-center text-xs rc-text-muted text-zinc-500">
-                               ไม่ได้แนบรูปสลิปของลูกค้าไว้ในรายการนี้
-                           </div>`
+                    ${slipCards
+                        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${slipCards}</div>`
+                        : `<div class="rounded-xl border border-dashed rc-border border-studio-700 p-3 text-center text-xs rc-text-muted text-zinc-500">ไม่ได้แนบรูปสลิปของลูกค้าไว้ในรายการนี้</div>`
                     }
                 </div>`;
             document.getElementById('receiptModal').classList.remove('hidden');
         }
         function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
 
-        // ---------------- FINANCE LOGIC ----------------
         function setFormType(type) {
             formType = type;
             const bInc = document.getElementById('btnTypeIncome'), bExp = document.getElementById('btnTypeExpense');
@@ -1492,7 +1584,7 @@
             charts.aExp = new Chart(document.getElementById('annualExpensePie'), { type:'doughnut', data:{ labels:Object.keys(eC).length?Object.keys(eC):['ไม่มีข้อมูล'], datasets:[{ data:Object.values(eC).length?Object.values(eC):[1], backgroundColor:['#f43f5e','#fb923c','#a855f7','#6b7280'], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false } });
         }
         function exportCSV() {
-            let csv = '\uFEFFวันที่,ประเภท,หมวดหมู่,รายการ,ลูกค้า,สถานะ,จำนวนเงิน\n';
+            let csv = '\uFEFFวันที่,ประเภท,หมวดหมู่,รายการ,ช่องทางติดต่อ,สถานะ,จำนวนเงิน\n';
             transactions.forEach(t => csv += `"${t.date}","${t.type==='income'?'รายรับ':'รายจ่าย'}","${t.category}","${(t.title||'').replace(/"/g,'""')}","${(t.client||'').replace(/"/g,'""')}","${t.status||''}",${t.amount}\n`);
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' })); a.download = 'rimlight-studio-2027.csv'; a.click();
             showToast('ส่งออก CSV แล้ว', 'ok');
